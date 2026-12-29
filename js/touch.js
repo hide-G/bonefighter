@@ -1,0 +1,55 @@
+// タッチ操作UI(iPhone / Android): 左に十字キー、右に6ボタン(P K G / P+K P+G K+G)
+(function (BF) {
+  'use strict';
+  const T = BF.touch = {
+    active: false, visible: false,
+    raw: { x: 0, y: 0, P: false, K: false, G: false, mPK: false, mPG: false, mKG: false }
+  };
+  const root = document.getElementById('touch');
+  if (!root) return;
+
+  // ---- 十字キー ----
+  const dpad = document.getElementById('dpad'), knob = document.getElementById('knob');
+  let dpId = null;
+  function dpUpdate(e) {
+    const r = dpad.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+    const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    const th = 0.32;
+    T.raw.x = dx > th ? 1 : dx < -th ? -1 : 0;
+    T.raw.y = dy < -th ? 1 : dy > th ? -1 : 0;
+    knob.style.transform = 'translate(' + dx * 34 + 'px,' + dy * 34 + 'px)';
+  }
+  function dpEnd() { dpId = null; T.raw.x = 0; T.raw.y = 0; knob.style.transform = 'translate(0,0)'; }
+  dpad.addEventListener('pointerdown', (e) => { dpId = e.pointerId; dpad.setPointerCapture(e.pointerId); dpUpdate(e); e.preventDefault(); });
+  dpad.addEventListener('pointermove', (e) => { if (e.pointerId === dpId) { dpUpdate(e); e.preventDefault(); } });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => dpad.addEventListener(n, (e) => { if (e.pointerId === dpId) dpEnd(); }));
+
+  // ---- ボタン ----
+  const MAP = { bP: 'P', bK: 'K', bG: 'G', bPK: 'mPK', bPG: 'mPG', bKG: 'mKG' };
+  for (const id of Object.keys(MAP)) {
+    const el = document.getElementById(id), key = MAP[id];
+    const on = (e) => { T.raw[key] = true; el.classList.add('on'); if (navigator.vibrate) navigator.vibrate(8); e.preventDefault(); };
+    const off = () => { T.raw[key] = false; el.classList.remove('on'); };
+    el.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, off));
+  }
+  root.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const reset = () => { dpEnd(); for (const id of Object.keys(MAP)) { T.raw[MAP[id]] = false; document.getElementById(id).classList.remove('on'); } };
+  T.show = function (v) {
+    T.visible = v;
+    root.style.display = (v && T.active) ? 'block' : 'none';
+    if (!v) reset();
+  };
+  T.enable = function () {
+    if (T.active) return;
+    T.active = true; document.body.classList.add('touch');
+    root.style.display = T.visible ? 'block' : 'none';
+  };
+  // 自動判定: タッチ端末、または ?touch=1
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (coarse || /[?&]touch=1/.test(location.search)) T.enable();
+  window.addEventListener('touchstart', T.enable, { once: true, passive: true });
+})(window.BF = window.BF || {});
