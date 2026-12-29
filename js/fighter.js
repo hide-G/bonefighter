@@ -63,12 +63,14 @@
 
     startMove(key, G) {
       key = BF.chars.resolve(this.ch, key);
+      if (!key) return false;
       const mv = M[key];
       this.mvKey = key; this.mv = mv; this.mt = 0; this.state = 'move'; this.stT = 0;
       this.mFrom = Object.assign({}, this.pose); this.applied = new Set(); this.contact = false; this.grabDone = false; this.projDone = false; this.special = !!mv.special;
       this.blendDur = 0; this.buf = null; this.jumped = false;
       G.audio.whoosh();
       G.onMoveStart && G.onMoveStart(this, mv);
+      return true;
     }
 
     isCrouching() { return (this.state === 'idle' && this.lastIn.y < 0) || (this.state === 'blockstun' && this.lastIn.y < 0) || (this.mvKey && this.state === 'move' && ['lowKick', 'lowPunch', 'sweep'].includes(this.mvKey)); }
@@ -138,6 +140,11 @@
       this.yawToward(toOpp, dt);
       const fdx = Math.sin(this.yaw), fdz = Math.cos(this.yaw);
       const crouch = D.D, guard = inp.G;
+      // P+K+G = 軸移動: 同時に ↑ なら画面奥、↓ なら手前へ
+      if (inp.pkg) {
+        if (inp.y !== 0 && (inp.events.includes('PKG') || inp.upEdge || inp.downEdge)) { this.startStep(inp.y > 0 ? -1 : 1, G); return; }
+        this.fwdV *= 0.8; return;
+      }
       // 入力イベント
       for (const ev of inp.events) { this.tryMove(ev, D, G); if (this.state !== 'idle') return; }
       if (this.buf && G.time - this.buf.t < 0.14) { const b = this.buf; this.buf = null; this.tryMove(b.ev, D, G); if (this.state !== 'idle') return; }
@@ -228,9 +235,9 @@
       else if (motion && ev === 'PK') slot = BF.chars.SLOTS.find((x) => x.ev === 'SP2');
       else slot = BF.chars.SLOTS.find((x) => x.ev === ev && x.dir === dir) || BF.chars.SLOTS.find((x) => x.ev === ev && x.dir === 'N');
       if (!slot) return false;
+      if (!BF.chars.resolve(this.ch, slot.base)) return false; // そのキャラには無い技
       this.fEdgeT = -9;
-      this.startMove(slot.base, G);
-      return true;
+      return this.startMove(slot.base, G) !== false;
     }
 
     // ---- 技の実行 ----

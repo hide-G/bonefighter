@@ -2,5 +2,5 @@
 (function (BF) {
   'use strict';
   BF.TITLE = 'BONE FIGHTER 骨闘';
-  BF.VERSION = '0.4.0';
+  BF.VERSION = '0.5.0';
 })(window.BF = window.BF || {});

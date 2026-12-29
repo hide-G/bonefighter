@@ -29,6 +29,7 @@
   .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
   #menu{display:flex;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.3))}
   h1{font-size:54px;margin:0 0 2px;letter-spacing:6px;text-shadow:0 0 14px #f80}
+  #menu h1{font-size:min(120px,15vw,17vh);margin:0 0 2px;letter-spacing:.06em;line-height:1;font-weight:900;text-shadow:0 0 24px #f80,0 4px 0 #6a2a00}
   .tag{margin-bottom:12px;opacity:.85}
   ul{list-style:none;padding:0;margin:0;min-width:520px}
   li{font-size:22px;padding:5px 20px;margin:3px 0;border-radius:4px;background:rgba(255,255,255,.07)}
@@ -54,19 +55,23 @@
   .tb{height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center;touch-action:none;text-shadow:0 0 4px #000}
   .tb.sm{height:56px;font-size:14px;margin-top:6px}
   .tb.on{background:rgba(255,200,60,.6)}
+  .tb.ax{grid-column:1 / -1;height:36px;border-radius:18px;font-size:13px;border-color:#d0a0ff}
+  tr.none td{opacity:.45}
   #bP{border-color:#ff8c3a}#bK{border-color:#4ac0ff}#bG{border-color:#7dff7d}
   #tpause{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:44px;height:30px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid #fff;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
   #rotate{display:none;position:fixed;inset:0;z-index:99;background:#000;color:#fff;align-items:center;justify-content:center;font-size:20px;text-align:center}
   @media (orientation:portrait){body.touch #rotate{display:flex}}
   @media (max-height:520px){
-    h1{font-size:30px !important;letter-spacing:2px} .tag{margin-bottom:4px;font-size:12px} li{font-size:14px;padding:2px 12px;margin:2px 0} ul{min-width:0;width:90vw;max-width:520px}
+    h1{font-size:30px !important;letter-spacing:2px} #menu h1{font-size:min(56px,12vh) !important} .tag{margin-bottom:4px;font-size:12px} li{font-size:14px;padding:2px 12px;margin:2px 0} ul{min-width:0;width:90vw;max-width:520px}
     .help{display:none} .pf{width:44vw;font-size:11px;padding:4px 8px} #padinfo{font-size:10px;margin-top:4px} #profile{margin-top:4px;gap:8px}
     .bar{top:14px;height:18px} .nm{top:34px;font-size:13px} .pips{top:52px;font-size:13px} #timer{font-size:30px}
     #dpad{width:120px;height:120px} #knob{left:38px;top:38px;width:44px;height:44px}
     #btns{grid-template-columns:repeat(3,56px);gap:6px} .tb{height:56px;font-size:15px} .tb.sm{height:46px;font-size:12px}
   }
   #pause button{margin:6px;font-size:20px;padding:8px 20px;border-radius:6px;border:1px solid #fff;background:#222;color:#fff}
-  #ver{position:fixed;top:3px;right:8px;font-size:11px;opacity:.65;text-shadow:0 0 3px #000;pointer-events:none;z-index:50}
+  #ver{position:fixed;top:3px;right:8px;font-size:11px;text-shadow:0 0 3px #000;pointer-events:none;z-index:50;display:flex;align-items:center;gap:6px}
+  #vertxt{opacity:.65}
+  #langbtn{pointer-events:auto;font-size:10px;line-height:12px;padding:0 6px;border-radius:3px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -85,44 +90,42 @@
 
 <div id="menu" class="ov">
   <h1>BONE FIGHTER</h1>
-  <div class="tag">骨格3D対戦格闘 - 6ボタンパッド対応</div>
+  <div class="tag" data-i18n="tag"></div>
   <ul id="items"></ul>
   <div id="profile"></div>
   <div id="padinfo" class="small"></div>
-  <div class="help">
-    移動: 十字キー / 左右=前後、下=しゃがみ、上=ジャンプ、上or下を素早く2回=サイドステップ ・
-    P=パンチ K=キック G=ガード ・ 残り3ボタン=P+K / P+G(投げ) / K+G(同時押し)<br>
-    キーボード: WASD(または矢印) + J K L + U I O (技表で詳細)。メニュー: 方向キーとEnter / パッドのPボタン。
-  </div>
+  <div class="help" data-i18n-html="help"></div>
 </div>
 
 <div id="config" class="ov">
-  <h1 style="font-size:36px">ボタン設定</h1>
+  <h1 style="font-size:36px" data-i18n="cfg.title"></h1>
   <div id="cfgbody" style="text-align:center;font-size:24px"></div>
 </div>
 
 <div id="moves" class="ov">
-  <h1 style="font-size:36px">技表</h1>
-  <div class="small" style="margin-bottom:8px">方向は自分から見た向き(→=相手方向 ←=逆 ↓=しゃがみ)。2ボタン技は6ボタンパッドの専用ボタン1つで出せます。</div>
+  <h1 style="font-size:36px" data-i18n="moves.title"></h1>
+  <div class="small" style="margin-bottom:8px" data-i18n="moves.intro"></div>
   <div id="movebody"></div>
-  <div class="small" style="margin-top:10px">投げは P+G、相手より先に P+G を押すと投げ抜け。Esc / Enter で戻る</div>
+  <div class="small" style="margin-top:10px" data-i18n="moves.back"></div>
 </div>
 
-<div id="pause" class="ov"><h1>PAUSE</h1><div>Enter: 再開 / Q: メニューへ</div><div><button id="presume">再開</button><button id="pmenu">メニューへ</button></div></div>
+<div id="pause" class="ov"><h1>PAUSE</h1><div data-i18n="pause.hint"></div><div><button id="presume" data-i18n="pause.resume"></button><button id="pmenu" data-i18n="pause.menu"></button></div></div>
 
 <div id="touch">
   <div id="dpad"><span class="ar" style="left:64px;top:4px">▲</span><span class="ar" style="left:64px;bottom:4px">▼</span><span class="ar" style="left:6px;top:60px">◀</span><span class="ar" style="right:6px;top:60px">▶</span><div id="knob"></div></div>
   <div id="tpause">Ⅱ</div>
   <div id="btns">
+    <div class="tb ax" id="bAX">AXIS P+K+G</div>
     <div class="tb sm" id="bPK">P+K</div><div class="tb sm" id="bPG">P+G</div><div class="tb sm" id="bKG">K+G</div>
     <div class="tb" id="bP">P</div><div class="tb" id="bK">K</div><div class="tb" id="bG">G</div>
   </div>
 </div>
-<div id="rotate">端末を横向きにしてください</div>
-<div id="ver"></div>
+<div id="rotate" data-i18n="rotate"></div>
+<div id="ver"><span id="vertxt"></span><button id="langbtn" title="Language / 言語"></button></div>
 <script src="lib/babylon.js"></script>
 <script src="js/vec3.js"></script>
 <script src="js/version.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/rig-core.js"></script>
 <script src="js/rig-babylon.js"></script>
 <script src="js/moves.js"></script>

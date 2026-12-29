@@ -3,7 +3,7 @@
 (function (BF) {
   'use strict';
   const ACTIONS = ['P', 'K', 'G', 'PK', 'PG', 'KG'];
-  const ACTION_LABEL = { P: 'パンチ', K: 'キック', G: 'ガード', PK: 'パンチ+キック', PG: 'パンチ+ガード', KG: 'キック+ガード' };
+  const ACTION_LABEL = new Proxy({}, { get: (_, a) => BF.i18n.action(a) });
 
   const KB = {
     kb1: { // 1P用: WASD / 矢印
@@ -105,11 +105,16 @@
         }
         this.pend = keep;
       }
+      // P+K+G(3つとも実効的に押している)= 軸移動。この間は他の攻撃イベントを出さない
+      const eff = (r) => [r.P || r.mPK || r.mPG, r.K || r.mPK || r.mKG, r.G || r.mPG || r.mKG];
+      const e1 = eff(raw), e0 = eff(pr);
+      const pkg = !!(e1[0] && e1[1] && e1[2]), pkg0 = !!(e0[0] && e0[1] && e0[2]);
+      if (pkg) { ev.length = 0; this.pend = []; if (!pkg0) ev.push('PKG'); }
       const up = raw.y > 0, down = raw.y < 0;
       const upEdge = up && this.yPrev <= 0, downEdge = down && this.yPrev >= 0;
       this.yPrev = raw.y;
       this.prev = Object.assign({}, raw);
-      return { x: raw.x, y: raw.y, P: raw.P, K: raw.K, G: raw.G, events: ev, upEdge, downEdge };
+      return { x: raw.x, y: raw.y, P: raw.P, K: raw.K, G: raw.G, pkg, events: ev, upEdge, downEdge };
     }
   }
 

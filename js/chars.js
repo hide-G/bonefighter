@@ -24,11 +24,14 @@
   // 必殺技の既定(流派固有の必殺技が無いキャラ用)
   const DEFAULT_ALIAS = { sp1: 'throw', sp2: 'doublePalm' };
   // コマンドの基本技キー → そのキャラが実際に出す技キー
+  // alias の値が null = そのキャラにはその技が無い(戻り値 null)
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function resolve(ch, key) {
     const al = ch.alias || {};
-    let k = al[key];
-    if (!k) { k = DEFAULT_ALIAS[key]; if (k && al[k]) k = al[k]; }
-    return k || key;
+    if (has(al, key)) return al[key];
+    const d = DEFAULT_ALIAS[key];
+    if (d) return has(al, d) ? al[d] : d;
+    return key;
   }
 
   const CHARS = [
@@ -44,7 +47,7 @@
       spec: { scale: 0.96, thick: 0.85, shW: 0.95, headR: 1.08, acc: { gourd: true } },
       stance: { lean: 15, sp: 14, hp: 6, hy: -6, las: 20, lao: 30, lae: 70, ras: 45, rao: 28, rae: 60, lls: -10, llo: 18, llk: 22, rls: 14, rlo: 18, rlk: 28, twist: 10, st: 0 },
       sway: 1,
-      alias: { jab: 'backfist', kick: 'hiKick', midKick: 'spinKick', lowKick: 'sweep', elbow: 'backfist', sp2: 'suiPunch' },
+      alias: { jab: 'backfist', kick: 'hiKick', midKick: 'spinKick', lowKick: 'sweep', elbow: 'backfist', sp2: 'suiPunch', summer: null, axeKick: null },
       mod: { spd: 0.95, dmg: 1.0, grab: 1.0 }
     },
     {
@@ -52,7 +55,7 @@
       desc: '巨体の怪力。ラリアットと投げが強いが動きは重い。',
       spec: { scale: 1.1, thick: 1.5, shW: 1.3, hipW: 1.1, torsoK: 1.05, headR: 0.95, glove: 1.1, acc: { belt: 0xd02020 } },
       stance: { lean: 10, twist: 15, las: 45, lao: 40, lae: 85, ras: 55, rao: 38, rae: 85, lls: -16, llo: 22, llk: 22, rls: 18, rlo: 20, rlk: 26 },
-      alias: { sp1: 'giantSwing', sp2: 'lariat', elbow: 'lariat', backfist: 'lariat', kick: 'midKick', midKick: 'knee', lowKick: 'lowKick', summer: 'uppercut', hiKick: 'midKick', spinKick: 'lariat' },
+      alias: { sp1: 'giantSwing', sp2: 'lariat', elbow: 'lariat', backfist: 'lariat', kick: 'midKick', midKick: 'knee', lowKick: 'lowKick', hiKick: 'midKick', summer: null, spinKick: null, axeKick: null, sweep: null },
       mod: { spd: 0.88, dmg: 1.2, grab: 1.25 }
     },
     {
@@ -60,8 +63,11 @@
       desc: '重量級。張り手からぶちかましの突進、腰の重い構え。',
       spec: { scale: 1.04, thick: 2.0, shW: 1.35, hipW: 1.5, torsoK: 0.95, legK: 0.85, headR: 0.95, glove: 1.2, acc: { topknot: true, belt: 0xeeeeee } },
       stance: { lean: 18, sp: 14, twist: 0, st: 0, hy: 0, las: 40, lao: 45, lae: 55, ras: 40, rao: 45, rae: 55, lls: 30, llo: 40, llk: 60, rls: 30, rlo: 40, rlk: 60 },
-      alias: { sp1: 'yorikiri', sp2: 'shoulder', jab: 'palm', elbow: 'shoulder', kick: 'lowKick', midKick: 'doublePalm', hiKick: 'palm', axeKick: 'lowKick', spinKick: 'shoulder', sweep: 'lowKick', summer: 'doublePalm', backfist: 'palm', lowPunch: 'lowKick' },
-      mod: { spd: 0.85, dmg: 1.25, grab: 1.2 }
+      alias: { sp1: 'yorikiri', sp2: 'shoulder', jab: 'palm', elbow: 'shoulder', kick: 'lowKick', midKick: 'doublePalm', hiKick: 'palm', backfist: 'palm', lowPunch: 'lowKick', summer: null, spinKick: null, axeKick: null, sweep: null },
+      label: {
+      shoulder: { ja: 'ぶちかまし', en: 'Buchikamashi (Charge)' }, palm: { ja: '張り手', en: 'Harite (Open-Hand Slap)' }, doublePalm: { ja: '突っ張り', en: 'Tsuppari (Double Thrust)' }
+    },
+    mod: { spd: 0.85, dmg: 1.25, grab: 1.2 }
     },
     {
       id: 'tkd', name: 'テコンドー ミナ', style: 'テコンドー', sex: '女', age: 20, height: 171,
@@ -69,7 +75,7 @@
       spec: { scale: 0.98, legK: 1.15, torsoK: 0.92, shW: 0.85, hipW: 1.1, thick: 0.8, headR: 1.0, acc: { ponytail: true, belt: 0x222222 } },
       stance: { lean: 2, las: 45, lao: 25, lae: 85, ras: 40, rao: 20, rae: 90, lls: -22, llo: 14, llk: 20, rls: 28, rlo: 12, rlk: 26 },
       bounce: 1,
-      alias: { sp2: 'summer', elbow: 'sideKick', midKick: 'sideKick', backfist: 'spinKick' },
+      alias: { sp2: 'summer', doublePalm: 'sideKick', summer: null, sweep: null, elbow: 'sideKick', midKick: 'sideKick', backfist: 'spinKick' },
       mod: { spd: 1.12, dmg: 1.0, grab: 0.9, kickDmg: 1.2, punchDmg: 0.75 }
     },
     {
@@ -78,7 +84,7 @@
       spec: { scale: 0.95, shW: 0.95, hipW: 1.05, thick: 0.9, glove: 1.7, acc: { ponytail: true } },
       stance: { lean: 10, twist: 30, st: -12, sp: 12, las: 90, lao: 14, lae: 140, ras: 95, rao: 10, rae: 142, lls: -12, llo: 10, llk: 16, rls: 14, rlo: 8, rlk: 20, hp: 4 },
       bounce: 1,
-      alias: { sp2: 'uppercut', kick: 'straight', midKick: 'hook', lowKick: 'lowPunch', hiKick: 'hook', elbow: 'hook', backfist: 'hook', axeKick: 'uppercut', spinKick: 'hook', summer: 'uppercut', sweep: 'lowPunch' },
+      alias: { sp2: 'uppercut', doublePalm: 'hook', kick: 'straight', midKick: 'hook', lowKick: 'lowPunch', hiKick: 'hook', elbow: 'hook', backfist: 'hook', summer: null, spinKick: null, axeKick: null, sweep: null },
       mod: { spd: 1.15, dmg: 1.0, grab: 0.85 }
     },
     {
@@ -86,16 +92,18 @@
       desc: '首相撲と肘膝。ミドルと膝が強烈で、肘も重い。',
       spec: { scale: 1.02, legK: 1.05, shW: 1.05, thick: 1.0, acc: { headband: 0xffd24a } },
       stance: { lean: 4, las: 78, lao: 22, lae: 118, ras: 82, rao: 20, rae: 122, lls: -14, llo: 10, llk: 18, rls: 20, rlo: 8, rlk: 22 },
-      alias: { sp2: 'knee', kick: 'midKick', midKick: 'knee', spinKick: 'midKick', summer: 'knee', backfist: 'elbow' },
-      mod: { spd: 1.0, dmg: 1.1, grab: 1.0, kickDmg: 1.15 }
+      alias: { sp2: 'knee', doublePalm: 'elbow', kick: 'midKick', midKick: 'knee', spinKick: 'midKick', backfist: 'elbow', summer: null, axeKick: null, sweep: null },
+      label: { elbow: { ja: 'ソーク(肘打ち)', en: 'Sok (Elbow Strike)' } },
+    mod: { spd: 1.0, dmg: 1.1, grab: 1.0, kickDmg: 1.15 }
     },
     {
       id: 'aiki', name: '合気道 静', style: '合気道', sex: '女', age: 45, height: 160,
       desc: '小柄で力は弱いが、投げの間合いが広く投げが強力。',
       spec: { scale: 0.92, shW: 0.8, hipW: 1.15, thick: 0.75, headR: 1.05, acc: { belt: 0x222244 } },
       stance: { lean: 3, twist: 8, st: -4, las: 55, lao: 12, lae: 40, ras: 65, rao: 10, rae: 45, lls: -14, llo: 8, llk: 12, rls: 18, rlo: 6, rlk: 16 },
-      alias: { sp1: 'kote', shoulder: 'doublePalm', jab: 'palm', elbow: 'palm', backfist: 'palm', kick: 'lowKick', midKick: 'lowKick', hiKick: 'palm', summer: 'doublePalm' },
-      mod: { spd: 1.0, dmg: 0.8, grab: 1.45, throwDmg: 1.35 }
+      alias: { sp1: 'kote', sp2: 'doublePalm', doublePalm: 'palm', shoulder: 'doublePalm', jab: 'palm', elbow: 'palm', backfist: 'palm', kick: 'lowKick', midKick: 'lowKick', hiKick: 'palm', summer: null, spinKick: null, axeKick: null, sweep: null },
+      label: { palm: { ja: '当身(掌)', en: 'Atemi (Palm Strike)' }, doublePalm: { ja: '双掌当身', en: 'Sosho Atemi (Double Palm)' } },
+    mod: { spd: 1.0, dmg: 0.8, grab: 1.45, throwDmg: 1.35 }
     }
   ];
 
@@ -105,7 +113,7 @@
     spec: { scale: 0.95, torsoK: 0.95, shW: 0.85, hipW: 1.05, thick: 0.7, acc: { ponytail: true, scarf: 0xd02030, belt: 0x222222 } },
     stance: { lean: 14, sp: 14, twist: 25, las: 60, lao: 20, lae: 110, ras: 70, rao: 12, rae: 115, lls: -22, llo: 12, llk: 30, rls: 26, rlo: 8, rlk: 38 },
     bounce: 0.6,
-    alias: { sp2: 'summer', jab: 'kunai', elbow: 'kunai', backfist: 'kunai', doublePalm: 'shuriken', midKick: 'sideKick' },
+    alias: { sp2: 'summer', jab: 'kunai', elbow: 'kunai', backfist: 'kunai', doublePalm: 'shuriken', midKick: 'sideKick', summer: null, axeKick: null, sweep: null },
     mod: { spd: 1.2, dmg: 0.9, grab: 0.9 }
   });
   CHARS.push({
@@ -114,7 +122,7 @@
     spec: { scale: 1.03, legK: 1.12, torsoK: 0.95, shW: 0.98, thick: 0.9, headR: 0.98, acc: { belt: 0xffffff } },
     stance: { lean: 8, sp: 8, twist: 10, st: 0, hy: -6, las: 40, lao: 25, lae: 80, ras: 30, rao: 25, rae: 70, lls: -30, llo: 16, llk: 30, rls: 30, rlo: 16, rlk: 36 },
     ginga: 1,
-    alias: { sp2: 'bananeira', jab: 'backfist', kick: 'hiKick', midKick: 'sideKick', lowKick: 'sweep', elbow: 'sideKick', hiKick: 'spinKick', doublePalm: 'sideKick', backfist: 'hiKick' },
+    alias: { sp2: 'bananeira', jab: 'backfist', kick: 'hiKick', midKick: 'sideKick', lowKick: 'sweep', elbow: 'sideKick', hiKick: 'spinKick', doublePalm: 'sideKick', backfist: 'hiKick', axeKick: null },
     mod: { spd: 1.05, dmg: 1.0, grab: 0.9, kickDmg: 1.15, punchDmg: 0.7 }
   });
 

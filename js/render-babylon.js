@@ -70,6 +70,8 @@
     }
     const fl = B.MeshBuilder.CreateDisc('floor', { radius: 80, tessellation: 24 }, scene);
     fl.rotation.x = Math.PI / 2; fl.position.y = st.ringout ? -12 : -0.6; fl.material = stdMat(st.ringout ? 0x0a0a14 : st.colB); track(fl);
+    // 装飾: 色ごとに結合して描画負荷を抑える
+    const groups = new Map(), mats = new Map();
     for (const o of d.decor) {
       let m;
       if (o.t === 'cyl') m = B.MeshBuilder.CreateCylinder('d', { height: o.h, diameterTop: o.rt * 2, diameterBottom: o.rb * 2, tessellation: o.seg }, scene);
@@ -78,9 +80,15 @@
       else m = B.MeshBuilder.CreateSphere('d', { diameter: o.r * 2, segments: 12 }, scene);
       m.position.set(o.p[0], o.p[1], o.p[2]);
       if (o.ry) m.rotation.y = o.ry; if (o.sy) m.scaling.y = o.sy;
-      m.material = stdMat(o.c, { unlit: o.unlit }); if (o.t !== 'sph' && !o.unlit) m.convertToFlatShadedMesh();
-      track(m);
+      const key = o.c + '|' + (o.unlit ? 1 : 0);
+      if (!mats.has(key)) mats.set(key, stdMat(o.c, { unlit: o.unlit }));
+      m.material = mats.get(key);
+      if (o.t !== 'sph' && !o.unlit) m.convertToFlatShadedMesh();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(m);
     }
+    for (const arr of groups.values()) track(arr.length > 1 ? B.Mesh.MergeMeshes(arr, true, true, undefined, false, false) : arr[0]);
+    hemi.intensity = st.hemi != null ? st.hemi : 0.8; sun.intensity = st.sun != null ? st.sun : 0.55;
     scene.clearColor = new B.Color4(((st.sky >> 16) & 255) / 255, ((st.sky >> 8) & 255) / 255, (st.sky & 255) / 255, 1);
     scene.fogColor = col3(st.fog); scene.fogStart = st.fogNear; scene.fogEnd = st.fogFar;
   };

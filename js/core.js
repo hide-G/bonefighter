@@ -15,7 +15,22 @@
   const canvas = $('c');
   const R = BF.R;
   R.init(canvas);
-  $('ver').textContent = BF.TITLE + '  v' + BF.VERSION + '  (' + R.engine + ')';
+  const I = BF.i18n;
+  function refreshLang() {
+    $('vertxt').textContent = BF.TITLE + '  v' + BF.VERSION + '  (' + R.engine + ')';
+    $('langbtn').textContent = I.lang === 'ja' ? 'EN' : '日本語';
+    if (G.mode === 'menu') renderMenu();
+    if (G.mode === 'moves') buildMoveList();
+    if (G.mode === 'config') renderConfig();
+    refreshNames();
+  }
+  function refreshNames() {
+    if (!fighters[0] || G.mode !== 'fight') return;
+    $('name0').textContent = 'P1  ' + I.char(fighters[0].ch).name;
+    $('name1').textContent = (settings.mode === '1p' ? 'CPU  ' : 'P2  ') + I.char(fighters[1].ch).name;
+  }
+  $('langbtn').addEventListener('click', () => { I.toggle(); BF.audio.ui(); });
+  I.onChange(refreshLang);
 
   let fighters = [];
   // シーン上のキャラを一括管理(連続プレイで前の試合のキャラが残らないようにする)
@@ -60,8 +75,8 @@
   }
   G.onMoveStart = (f, mv) => {
     G.moveStamp[f.id]++;
-    $('mv' + f.id).textContent = mv.name; hud.moveT[f.id] = G.time + 1.1;
-    if (mv.special) { showMsg('必殺技!', mv.name, 900); G.shake(0.25); }
+    $('mv' + f.id).textContent = I.move(f.mvKey, f.ch); hud.moveT[f.id] = G.time + 1.1;
+    if (mv.special) { showMsg(I.t('special'), I.move(f.mvKey, f.ch), 900); G.shake(0.25); }
   };
   G.onHit = (att, def, dmg, hit) => {
     const i = att.id;
@@ -82,7 +97,7 @@
     att.state = 'throwing'; att.th = { script, t: 0, a0: att.yaw, released: false, sx: att.x, sz: att.z }; att.mv = null; att.buf = null; att.stT = 0;
     opp.state = 'thrown'; opp.th = {}; opp.mv = null; opp.anim = null; opp.vx = opp.vz = 0; opp.stT = 0; opp.blendDur = 0; opp.buf = null;
     G.audio.hit(10); G.spark(new BF.Vec3((att.x + opp.x) / 2, att.ground(G) + 1.0, (att.z + opp.z) / 2), 0xffffff, 0.35);
-    $('mv' + att.id).textContent = M[att.mvKey] ? M[att.mvKey].name : ''; hud.moveT[att.id] = G.time + 1.3;
+    $('mv' + att.id).textContent = I.move(att.mvKey, att.ch); hud.moveT[att.id] = G.time + 1.3;
   };
   const ss01 = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   // 大回転投げ: 被投げ側の足首を、攻撃側の両手の位置に合わせる
@@ -127,7 +142,7 @@
       f.state = 'blockstun'; f.stT = 0; f.stun = 0.4; f.mv = null; f.playAnim(BF.moves.ANIM.block);
       f.kr = 8; f.vx = dx / l * s * 3.2; f.vz = dz / l * s * 3.2;
     }
-    G.audio.block(); showMsg('投げ抜け', '', 700);
+    G.audio.block(); showMsg(I.t('escape'), '', 700);
     G.spark(new BF.Vec3((att.x + opp.x) / 2, att.ground(G) + 1.2, (att.z + opp.z) / 2), 0x9fffa0, 0.3);
   };
 
@@ -161,7 +176,7 @@
     ];
     G.mode = 'fight'; G.round = 0; G.pausedGame = false;
     $('menu').style.display = 'none'; $('hud').style.display = 'block'; BF.touch.show(true);
-    $('name0').textContent = 'P1  ' + CH[c0].name; $('name1').textContent = (mode === '1p' ? 'CPU  ' : 'P2  ') + CH[c1].name;
+    settings.mode = mode; refreshNames();
     nextRound();
   }
 
@@ -191,8 +206,8 @@
     const over = fighters.some((f) => f.wins >= WINS);
     if (over) {
       G.phase = 'matchEnd'; G.phaseT = 0;
-      const win = fighters[0].wins >= WINS && fighters[1].wins >= WINS ? 'DRAW' : (fighters[0].wins >= WINS ? fighters[0].name : fighters[1].name) + ' WIN';
-      showMsg(win, 'Enter / Pキー で メニューへ', 0);
+      const win = fighters[0].wins >= WINS && fighters[1].wins >= WINS ? I.t('draw') : I.t('win', fighters[0].wins >= WINS ? 'P1' : (settings.mode === '1p' ? 'CPU' : 'P2'));
+      showMsg(win, I.t('toMenu'), 0);
     } else { G.phase = 'roundEnd'; G.phaseT = 0; }
   }
 
@@ -263,12 +278,17 @@
 
   // ---------- カメラ ----------
   const camPos = new BF.Vec3(0, 3, 8), camLook = new BF.Vec3();
+  // 閉鎖ステージ(コンテナ内)では、カメラを壁の内側に収める
+  function clampCam(t) {
+    const cb = G.stage.camBox; if (!cb) return t;
+    t.x = Math.max(-cb.hx, Math.min(cb.hx, t.x)); t.z = Math.max(-cb.hz, Math.min(cb.hz, t.z)); t.y = Math.min(cb.hy, t.y); return t;
+  }
   function updateCamera(dt) {
     const [a, b] = fighters;
     if (G.winCam) { // 勝者の上半身を正面から
       const f = fighters[G.winCam.id], n = G.winCam.n, sc = f.scale;
       const gy = f.ground(G) + f.h;
-      const tx = f.x + n.x * 2.0 * sc, tz = f.z + n.z * 2.0 * sc, ty = gy + 1.5 * sc;
+      const wt = clampCam({ x: f.x + n.x * 2.0 * sc, y: gy + 1.5 * sc, z: f.z + n.z * 2.0 * sc }), tx = wt.x, tz = wt.z, ty = wt.y;
       const k = Math.min(1, dt * 4);
       camPos.x += (tx - camPos.x) * k; camPos.y += (ty - camPos.y) * k; camPos.z += (tz - camPos.z) * k;
       camLook.x += (f.x - camLook.x) * k; camLook.z += (f.z - camLook.z) * k; camLook.y += (gy + 1.35 * sc - camLook.y) * k;
@@ -285,6 +305,7 @@
     let tx = mx + n.x * D, tz = mz + n.z * D, ty = gy + 1.55 + dist * 0.12 + topH * 0.3;
     const gc = G.stage.height(Math.hypot(tx, tz) < G.stage.R ? tx : tx * 0.9, Math.hypot(tx, tz) < G.stage.R ? tz : tz * 0.9);
     ty = Math.max(ty, Math.max(0, gc) + 0.9);
+    const ct = clampCam({ x: tx, y: ty, z: tz }); tx = ct.x; tz = ct.z; ty = ct.y;
     const k = Math.min(1, dt * 6);
     camPos.x += (tx - camPos.x) * k; camPos.y += (ty - camPos.y) * k; camPos.z += (tz - camPos.z) * k;
     camLook.x += (mx - camLook.x) * k; camLook.z += (mz - camLook.z) * k; camLook.y += (gy + 1.0 + topH * 0.5 - camLook.y) * k;
@@ -297,30 +318,31 @@
   // ---------- メニュー ----------
   const menu = { sel: 0, screen: 'main' };
   const NCH = BF.chars.CHARS.length;
-  function charLabel(v) { return v < 0 ? 'ランダム(試合ごと)' : BF.chars.CHARS[v].name; }
+  function charLabel(v) { return v < 0 ? I.t('random') : I.char(BF.chars.CHARS[v]).name; }
   function cycleChar(v, d) { let n = v + d; if (n < -1) n = NCH - 1; if (n >= NCH) n = -1; return n; }
   function profileHtml(tag, v) {
-    if (v < 0) return '<div class="pf"><b>' + tag + ': ランダム</b><br>試合ごとに8人の中から選ばれます。</div>';
-    const c = BF.chars.CHARS[v];
-    return '<div class="pf"><b>' + tag + ': ' + c.name + '</b>(' + c.style + ')<br>' + c.sex + ' / ' + c.age + '歳 / ' + c.height + 'cm<br>' + c.desc + '</div>';
+    if (v < 0) return '<div class="pf"><b>' + tag + ': ' + I.t('random') + '</b><br>' + I.t('random.desc') + '</div>';
+    const ch = BF.chars.CHARS[v], x = I.char(ch);
+    return '<div class="pf"><b>' + tag + ': ' + x.name + '</b> (' + x.style + ')<br>' + I.t('profile.line', x.sex, ch.age, ch.height) + '<br>' + x.desc + '</div>';
   }
   const ITEMS = () => [
-    { t: 'CPUと対戦 (1P)', a: () => startMatch('1p', settings.stage) },
-    { t: '2人対戦 (2P)', a: () => startMatch('2p', settings.stage) },
-    { t: 'P1キャラ  ◀ ' + charLabel(settings.p1c) + ' ▶', lr: (d) => { settings.p1c = cycleChar(settings.p1c, d); } },
-    { t: '相手キャラ  ◀ ' + charLabel(settings.p2c) + ' ▶', lr: (d) => { settings.p2c = cycleChar(settings.p2c, d); } },
-    { t: 'ステージ  ◀ ' + BF.stages.list[settings.stage].name + ' ▶', lr: (d) => { settings.stage = (settings.stage + d + BF.stages.list.length) % BF.stages.list.length; setStage(settings.stage); } },
-    { t: 'CPUの強さ  ◀ ' + ['', 'よわい', 'ふつう', 'つよい'][settings.cpu] + ' ▶', lr: (d) => { settings.cpu = Math.min(3, Math.max(1, settings.cpu + d)); } },
-    { t: 'ゲームパッドのボタン設定', a: () => openConfig() },
-    { t: '技表・操作説明', a: () => openMoves() }
+    { t: I.t('menu.cpu'), a: () => startMatch('1p', settings.stage) },
+    { t: I.t('menu.2p'), a: () => startMatch('2p', settings.stage) },
+    { t: I.t('menu.p1') + '  ◀ ' + charLabel(settings.p1c) + ' ▶', lr: (d) => { settings.p1c = cycleChar(settings.p1c, d); } },
+    { t: I.t('menu.p2') + '  ◀ ' + charLabel(settings.p2c) + ' ▶', lr: (d) => { settings.p2c = cycleChar(settings.p2c, d); } },
+    { t: I.t('menu.stage') + '  ◀ ' + I.stage(BF.stages.list[settings.stage]) + ' ▶', lr: (d) => { settings.stage = (settings.stage + d + BF.stages.list.length) % BF.stages.list.length; setStage(settings.stage); } },
+    { t: I.t('menu.level') + '  ◀ ' + I.t('level.' + settings.cpu) + ' ▶', lr: (d) => { settings.cpu = Math.min(3, Math.max(1, settings.cpu + d)); } },
+    { t: I.t('menu.lang') + '  ◀ ' + (I.lang === 'ja' ? '日本語' : 'English') + ' ▶', lr: () => { I.toggle(); } },
+    { t: I.t('menu.config'), a: () => openConfig() },
+    { t: I.t('menu.moves'), a: () => openMoves() }
   ];
   function renderMenu() {
     const items = ITEMS();
-    $('profile').innerHTML = profileHtml('P1', settings.p1c) + profileHtml('相手', settings.p2c);
+    $('profile').innerHTML = profileHtml('P1', settings.p1c) + profileHtml(I.t('opp'), settings.p2c);
     rebuildDemo();
     $('items').innerHTML = items.map((it, i) => '<li class="' + (i === menu.sel ? 'sel' : '') + '">' + it.t + '</li>').join('');
     const ps = BF.input.pads();
-    $('padinfo').textContent = ps.length ? 'パッド検出: ' + ps.map((p) => p.id.slice(0, 40)).join(' / ') : 'ゲームパッド未検出(ボタンを1回押すと認識されます)。キーボードでも遊べます。';
+    $('padinfo').textContent = ps.length ? I.t('pad.found', ps.map((p) => p.id.slice(0, 40)).join(' / ')) : I.t('pad.none');
   }
   function menuMove(d) { const n = ITEMS().length; menu.sel = (menu.sel + d + n) % n; G.audio.ui(); renderMenu(); }
   function menuLR(d) { const it = ITEMS()[menu.sel]; if (it.lr) { it.lr(d); saveSettings(); G.audio.ui(); renderMenu(); } }
@@ -330,14 +352,14 @@
   const cfg = { step: 0, map: {}, prevPressed: new Set(), pad: null };
   function openConfig() {
     const ps = BF.input.pads();
-    if (!ps.length) { $('padinfo').textContent = 'ゲームパッドが見つかりません。パッドのボタンを押してからもう一度試してください。'; return; }
+    if (!ps.length) { $('padinfo').textContent = I.t('pad.missing'); return; }
     cfg.pad = ps[0].id; cfg.index = ps[0].index; cfg.step = 0; cfg.map = {}; cfg.prevPressed = new Set(ps[0].buttons.map((b, i) => b.pressed ? i : -1).filter((i) => i >= 0));
     G.mode = 'config'; $('config').style.display = 'flex'; renderConfig();
   }
   function renderConfig(live) {
     const act = BF.input.ACTIONS[cfg.step];
-    const done = BF.input.ACTIONS.slice(0, cfg.step).map((a) => BF.input.ACTION_LABEL[a] + ' = ボタン' + cfg.map[a]).join('<br>');
-    $('cfgbody').innerHTML = '<p>' + BF.input.ACTION_LABEL[act] + ' に使うボタンを押してください (' + (cfg.step + 1) + '/6)</p><p class="small">' + (live || '') + '</p><p class="small">' + done + '</p><p class="small">Escでキャンセル</p>';
+    const done = BF.input.ACTIONS.slice(0, cfg.step).map((a) => I.t('cfg.done', BF.input.ACTION_LABEL[a], cfg.map[a])).join('<br>');
+    $('cfgbody').innerHTML = '<p>' + I.t('cfg.prompt', BF.input.ACTION_LABEL[act], cfg.step + 1) + '</p><p class="small">' + (live || cfg.live || '') + '</p><p class="small">' + done + '</p><p class="small">' + I.t('cfg.cancel') + '</p>';
   }
   function updateConfig() {
     const p = BF.input.pads().find((q) => q.index === cfg.index); if (!p) return;
@@ -349,7 +371,7 @@
       if (cfg.step >= 6) { BF.input.saveMap(cfg.pad, cfg.map); closeConfig(); return; }
     }
     cfg.prevPressed = now;
-    renderConfig('押されているボタン番号: ' + ([...now].join(', ') || '-'));
+    cfg.live = I.t('cfg.pressed', [...now].join(', ') || '-'); renderConfig();
   }
   function closeConfig() { G.mode = 'menu'; $('config').style.display = 'none'; renderMenu(); }
 
@@ -470,13 +492,11 @@
   // ---------- 技表 ----------
   function buildMoveList() {
     const v = settings.p1c < 0 ? 0 : settings.p1c, ch = BF.chars.CHARS[v];
-    const rows = BF.chars.SLOTS.map((sl) => {
-      const key = BF.chars.resolve(ch, sl.base);
-      const mv = M[key];
-      return '<tr><td>' + sl.cmd + '</td><td>' + (mv ? mv.name : key) + '</td></tr>';
-    }).join('');
-    $('movebody').innerHTML = '<div class="small" style="text-align:center;margin-bottom:6px">P1キャラ: ' + ch.name + '(メニューでキャラを変えると技表も変わります)</div><table>' + rows + '</table><div class="small" style="margin-top:8px">連係: P,P,K / →P,P,P(連続入力。当てると次へつながる) ・ 空中でP/K: とび蹴り</div>';
+    const rows = BF.chars.SLOTS.map((sl) => { const k = BF.chars.resolve(ch, sl.base); return '<tr' + (k ? '' : ' class="none"') + '><td>' + sl.cmd + '</td><td>' + (k ? I.move(k, ch) : I.t('moves.none')) + '</td></tr>'; }).join('')
+      + '<tr><td>' + I.t('moves.axisCmd') + '</td><td>' + I.t('moves.axis') + ': ' + I.t('moves.axisDesc') + '</td></tr>';
+    $('movebody').innerHTML = '<div class="small" style="text-align:center;margin-bottom:6px">' + I.t('moves.head', I.char(ch).name) + '</div><table>' + rows + '</table><div class="small" style="margin-top:8px">' + I.t('moves.foot') + '</div>';
   }
+  I.applyStatic(); refreshLang();
   initMenu(); buildMoveList();
   requestAnimationFrame(frame);
 
