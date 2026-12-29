@@ -10,8 +10,8 @@ global.BF = { NULL_ENGINE: true };
 global.BABYLON = require('../lib/babylon.js');
 
 const els = {};
-const mkEl = () => ({ style: {}, addEventListener() {}, parentNode: { addEventListener() {} }, classList: { add() {}, remove() {} }, set textContent(v) { this._t = v; }, get textContent() { return this._t; }, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; } });
-global.document = { getElementById: (id) => els[id] || (els[id] = mkEl()) };
+const mkEl = () => ({ style: {}, getAttribute() { return ''; }, addEventListener() {}, parentNode: { addEventListener() {} }, classList: { add() {}, remove() {} }, set textContent(v) { this._t = v; }, get textContent() { return this._t; }, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; } });
+global.document = { documentElement: {}, querySelectorAll: () => [], getElementById: (id) => els[id] || (els[id] = mkEl()) };
 global.localStorage = { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = v; } };
 global.navigator = { getGamepads: () => [] };
 global.innerWidth = 1280; global.innerHeight = 720; global.devicePixelRatio = 1;
@@ -24,7 +24,7 @@ global.performance = global.performance || { now: () => Date.now() };
 global.AudioContext = undefined;
 
 let simNow = 0;
-const files = ['vec3', 'version', 'rig-core', 'rig-babylon', 'moves', 'chars', 'stages', 'input', 'audio', 'fighter', 'ai', 'render-babylon', 'core'];
+const files = ['vec3', 'version', 'i18n', 'rig-core', 'rig-babylon', 'moves', 'chars', 'stages', 'input', 'audio', 'fighter', 'ai', 'render-babylon', 'core'];
 for (const f of files) { if (f === 'core') global.BF.touch = { active: false, show() {}, raw: {} }; vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), { filename: f + '.js' }); }
 
 // 指定ミリ秒ぶんフレームを回す(16.67ms刻み)

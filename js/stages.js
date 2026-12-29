@@ -66,6 +66,31 @@
         }
         return d;
       }
+    },
+    {
+      id: 'container', name: 'コンテナの中(閉鎖空間・段差あり)', R: 4.8, ringout: false,
+      sky: 0x101216, fog: 0x15181d, fogNear: 14, fogFar: 40, hemi: 0.6, sun: 0.5,
+      camBox: { hx: 12.2, hz: 6.2, hy: 4.9 },
+      colA: 0x8a6a45, colB: 0x7a5c3b,
+      height: (x) => 0.35 * ss(2.0, 2.6, x),
+      decor() {
+        // 巨大な貨物コンテナの内側(床・波板の壁・天井・照明・積み荷・奥の開いた扉)
+        const d = [], HX = 13, HZ = 7, H = 5.6;
+        d.push({ t: 'box', w: HX * 2 + 0.8, h: 0.2, d: HZ * 2 + 0.8, p: [0, -0.13, 0], c: 0x4b4338 });
+        d.push({ t: 'box', w: HX * 2 + 0.8, h: H, d: 0.4, p: [0, H / 2, HZ + 0.2], c: 0x27415c });
+        d.push({ t: 'box', w: HX * 2 + 0.8, h: H, d: 0.4, p: [0, H / 2, -HZ - 0.2], c: 0x27415c });
+        d.push({ t: 'box', w: 0.4, h: H, d: HZ * 2 + 0.8, p: [HX + 0.2, H / 2, 0], c: 0x27415c });
+        d.push({ t: 'box', w: 0.4, h: H, d: HZ * 2 + 0.8, p: [-HX - 0.2, H / 2, 0], c: 0x27415c });
+        d.push({ t: 'box', w: HX * 2 + 0.8, h: 0.3, d: HZ * 2 + 0.8, p: [0, H + 0.1, 0], c: 0x1a222b });
+        for (let x = -HX + 0.4; x <= HX - 0.4; x += 0.6) for (const sz of [-1, 1]) d.push({ t: 'box', w: 0.12, h: H - 0.2, d: 0.12, p: [x, H / 2, sz * (HZ - 0.07)], c: 0x34587a });
+        for (let z = -HZ + 0.4; z <= HZ - 0.4; z += 0.6) for (const sx of [-1, 1]) d.push({ t: 'box', w: 0.12, h: H - 0.2, d: 0.12, p: [sx * (HX - 0.07), H / 2, z], c: 0x34587a });
+        for (let x = -10; x <= 10; x += 5) for (const z of [-4.5, 0, 4.5]) d.push({ t: 'box', w: 0.9, h: 0.12, d: 0.3, p: [x, H - 0.1, z], c: 0xfff2c0, unlit: true });
+        d.push({ t: 'box', w: 0.06, h: 3.4, d: 2.6, p: [-HX + 0.02, 1.9, 0], c: 0xdfe9f2, unlit: true });
+        const crates = [[-9, 0.6, -5.6], [-9, 1.8, -5.6], [-7.6, 0.6, -5.7], [9, 0.6, 5.5], [9, 1.8, 5.5], [10.4, 0.6, 5.6], [-11.5, 0.6, 3], [11, 0.6, -4.5], [11, 1.8, -4.5]];
+        crates.forEach((p, i) => d.push({ t: 'box', w: 1.2, h: 1.2, d: 1.2, ry: i * 0.3, p, c: i % 2 ? 0x6b4f30 : 0x8a6a45 }));
+        [[8, -5.8], [6.9, -5.9], [-4, 6.0], [-5.1, 6.1]].forEach((p) => d.push({ t: 'cyl', rt: 0.35, rb: 0.35, h: 0.9, seg: 10, p: [p[0], 0.45, p[1]], c: 0xb0432e }));
+        return d;
+      }
     }
   ];
 

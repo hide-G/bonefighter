@@ -28,6 +28,13 @@
 
   // ---- ボタン ----
   const MAP = { bP: 'P', bK: 'K', bG: 'G', bPK: 'mPK', bPG: 'mPG', bKG: 'mKG' };
+  // 軸移動ボタン: P+K+G を同時押し扱いにする(十字キーの上下と併用)
+  const ax = document.getElementById('bAX');
+  if (ax) {
+    const on = (e) => { T.raw.P = T.raw.K = T.raw.G = true; ax.classList.add('on'); e.preventDefault(); };
+    const off = () => { T.raw.P = T.raw.K = T.raw.G = false; ax.classList.remove('on'); };
+    ax.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => ax.addEventListener(n, off));
+  }
   for (const id of Object.keys(MAP)) {
     const el = document.getElementById(id), key = MAP[id];
     const on = (e) => { T.raw[key] = true; el.classList.add('on'); if (navigator.vibrate) navigator.vibrate(8); e.preventDefault(); };
