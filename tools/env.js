@@ -11,7 +11,7 @@ global.BABYLON = require('../lib/babylon.js');
 
 const els = {};
 const mkEl = () => ({ style: {}, getAttribute() { return ''; }, addEventListener() {}, parentNode: { addEventListener() {} }, classList: { add() {}, remove() {} }, set textContent(v) { this._t = v; }, get textContent() { return this._t; }, set innerHTML(v) { this._h = v; }, get innerHTML() { return this._h; } });
-global.document = { documentElement: {}, querySelectorAll: () => [], getElementById: (id) => els[id] || (els[id] = mkEl()) };
+global.document = { body: { classList: { add() {}, remove() {}, toggle() {} } }, documentElement: {}, querySelectorAll: () => [], getElementById: (id) => els[id] || (els[id] = mkEl()) };
 global.localStorage = { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = v; } };
 global.navigator = { getGamepads: () => [] };
 global.innerWidth = 1280; global.innerHeight = 720; global.devicePixelRatio = 1;

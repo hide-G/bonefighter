@@ -20,6 +20,7 @@
     $('vertxt').textContent = BF.TITLE + '  v' + BF.VERSION + '  (' + R.engine + ')';
     $('langbtn').textContent = I.lang === 'ja' ? 'EN' : '日本語';
     if (G.mode === 'menu') renderMenu();
+    if (G.mode === 'select') renderSelect();
     if (G.mode === 'moves') buildMoveList();
     if (G.mode === 'config') renderConfig();
     refreshNames();
@@ -184,7 +185,7 @@
       mode === '1p' ? { dev: null, ai: new BF.AI(settings.cpu), res: new BF.input.Resolver() } : { dev: dev[1], ai: null, res: new BF.input.Resolver() }
     ];
     G.mode = 'fight'; G.round = 0; G.pausedGame = false;
-    $('menu').style.display = 'none'; $('hud').style.display = 'block'; BF.touch.show(true);
+    $('menu').style.display = 'none'; $('select').style.display = 'none'; $('hud').style.display = 'block'; document.body.classList.add('infight'); BF.touch.show(true);
     settings.mode = mode; refreshNames();
     nextRound();
   }
@@ -224,8 +225,8 @@
   function backToMenu() {
     clearFighters(); G.winCam = null; G.slow = 1; G.pausedGame = false; G.freeze = 0; $('pause').style.display = 'none';
     if (G.projs) { G.projs.forEach((p) => R.projRemove(p.h)); G.projs = []; }
-    BF.touch.show(false);
-    G.mode = 'menu'; $('hud').style.display = 'none'; $('menu').style.display = 'flex'; showMsg('', '', 1);
+    BF.touch.show(false); document.body.classList.remove('infight');
+    G.mode = 'menu'; $('hud').style.display = 'none'; $('select').style.display = 'none'; $('menu').style.display = 'flex'; showMsg('', '', 1);
     $('msg').style.opacity = 0; renderMenu();
   }
 
@@ -340,20 +341,19 @@
     const ch = BF.chars.CHARS[v], x = I.char(ch);
     return '<div class="pf"><b>' + tag + ': ' + x.name + '</b> (' + x.style + ')<br>' + I.t('profile.line', x.sex, ch.age, ch.height) + '<br>' + x.desc + '</div>';
   }
+  const LA = '\u25C0\uFE0E', RA = '\u25B6\uFE0E'; // iOS で絵文字(青い四角)にならないよう text 表示を指定
   const ITEMS = () => [
-    { t: I.t('menu.cpu'), a: () => startMatch('1p', settings.stage) },
-    { t: I.t('menu.2p'), a: () => startMatch('2p', settings.stage) },
-    { t: I.t('menu.p1') + '  ◀ ' + charLabel(settings.p1c) + ' ▶', lr: (d) => { settings.p1c = cycleChar(settings.p1c, d); } },
-    { t: I.t('menu.p2') + '  ◀ ' + charLabel(settings.p2c) + ' ▶', lr: (d) => { settings.p2c = cycleChar(settings.p2c, d); } },
-    { t: I.t('menu.stage') + '  ◀ ' + I.stage(BF.stages.list[settings.stage]) + ' ▶', lr: (d) => { settings.stage = (settings.stage + d + BF.stages.list.length) % BF.stages.list.length; setStage(settings.stage); } },
-    { t: I.t('menu.level') + '  ◀ ' + I.t('level.' + settings.cpu) + ' ▶', lr: (d) => { settings.cpu = Math.min(3, Math.max(1, settings.cpu + d)); } },
-    { t: I.t('menu.lang') + '  ◀ ' + (I.lang === 'ja' ? '日本語' : 'English') + ' ▶', lr: () => { I.toggle(); } },
+    { t: I.t('menu.cpu'), a: () => openSelect('1p') },
+    { t: I.t('menu.2p'), a: () => openSelect('2p') },
+    { t: I.t('menu.stage') + '  ' + LA + ' ' + I.stage(BF.stages.list[settings.stage]) + ' ' + RA, lr: (d) => { settings.stage = (settings.stage + d + BF.stages.list.length) % BF.stages.list.length; setStage(settings.stage); } },
+    { t: I.t('menu.level') + '  ' + LA + ' ' + I.t('level.' + settings.cpu) + ' ' + RA, lr: (d) => { settings.cpu = Math.min(3, Math.max(1, settings.cpu + d)); } },
+    { t: I.t('menu.lang') + '  ' + LA + ' ' + (I.lang === 'ja' ? '日本語' : 'English') + ' ' + RA, lr: () => { I.toggle(); } },
     { t: I.t('menu.config'), a: () => openConfig() },
     { t: I.t('menu.moves'), a: () => openMoves() }
   ];
   function renderMenu() {
     const items = ITEMS();
-    $('profile').innerHTML = profileHtml('P1', settings.p1c) + profileHtml(I.t('opp'), settings.p2c);
+    $('profile').innerHTML = '';
     rebuildDemo();
     $('items').innerHTML = items.map((it, i) => '<li class="' + (i === menu.sel ? 'sel' : '') + '">' + it.t + '</li>').join('');
     const ps = BF.input.pads();
@@ -362,6 +362,56 @@
   function menuMove(d) { const n = ITEMS().length; menu.sel = (menu.sel + d + n) % n; G.audio.ui(); renderMenu(); }
   function menuLR(d) { const it = ITEMS()[menu.sel]; if (it.lr) { it.lr(d); saveSettings(); G.audio.ui(); renderMenu(); } }
   function menuOK() { const it = ITEMS()[menu.sel]; if (it.a) { G.audio.ui(); it.a(); } }
+
+  // ---------- キャラクター選択(モード選択のあとに表示) ----------
+  const sel = { mode: '1p', step: 0, cursor: 0 };
+  const SEL_COLS = 6;
+  const tileVal = (k) => (k < NCH ? k : -1), tileIdx = (v) => (v < 0 ? NCH : v);
+  const selKey = () => (sel.step === 0 ? 'p1c' : 'p2c');
+  function openSelect(mode) {
+    sel.mode = mode; sel.step = 0; sel.cursor = tileIdx(settings.p1c);
+    G.mode = 'select'; $('menu').style.display = 'none'; $('select').style.display = 'flex'; selApply();
+  }
+  function selApply() { settings[selKey()] = tileVal(sel.cursor); saveSettings(); renderSelect(); }
+  function renderSelect() {
+    rebuildDemo(); // 背景の3Dに、選択中のキャラを表示する
+    const title = sel.step === 0 ? I.t('sel.p1') : I.t(sel.mode === '1p' ? 'sel.cpu' : 'sel.p2');
+    $('selTitle').innerHTML = title + (sel.step === 1 ? '<small>' + I.t('sel.you', charLabel(settings.p1c)) + '</small>' : '');
+    let h = '';
+    for (let k = 0; k <= NCH; k++) {
+      const v = tileVal(k);
+      if (v < 0) h += '<div class="tile' + (k === sel.cursor ? ' sel' : '') + '"><b>' + I.t('random').split('(')[0] + '</b><span>?</span></div>';
+      else { const x = I.char(BF.chars.CHARS[v]); h += '<div class="tile' + (k === sel.cursor ? ' sel' : '') + '"><b>' + x.style + '</b><span>' + x.name + '</span></div>'; }
+    }
+    $('selGrid').innerHTML = h;
+    const v = settings[selKey()];
+    if (v < 0) $('selProfile').innerHTML = '<b>' + I.t('random') + '</b><br>' + I.t('random.desc');
+    else { const ch = BF.chars.CHARS[v], x = I.char(ch); $('selProfile').innerHTML = '<b>' + x.name + '</b> (' + x.style + ') ' + I.t('profile.line', x.sex, ch.age, ch.height) + '<br>' + x.desc; }
+    $('selOk').textContent = I.t('sel.ok'); $('selBack').textContent = I.t('sel.back'); $('selHint').textContent = I.t('sel.hint');
+  }
+  function selMove(dx, dy) {
+    const n = NCH + 1; let k = sel.cursor;
+    if (dx) k = (k + dx + n) % n;
+    if (dy) { const t = k + dy * SEL_COLS; if (t >= 0 && t < n) k = t; else if (dy > 0 && k < n - 1 && Math.floor(k / SEL_COLS) === 0) k = n - 1; }
+    if (k !== sel.cursor) { sel.cursor = k; BF.audio.ui(); selApply(); }
+  }
+  function selConfirm() {
+    BF.audio.ui();
+    if (sel.step === 0) { sel.step = 1; sel.cursor = tileIdx(settings.p2c); selApply(); }
+    else { $('select').style.display = 'none'; startMatch(sel.mode, settings.stage); }
+  }
+  function selBack() {
+    BF.audio.ui();
+    if (sel.step === 1) { sel.step = 0; sel.cursor = tileIdx(settings.p1c); selApply(); }
+    else { G.mode = 'menu'; $('select').style.display = 'none'; $('menu').style.display = 'flex'; renderMenu(); }
+  }
+  $('selGrid').addEventListener('click', (e) => {
+    const t = e.target.closest('.tile'); if (!t || G.mode !== 'select') return;
+    const k = [...t.parentNode.children].indexOf(t);
+    if (k === sel.cursor) selConfirm(); else { sel.cursor = k; BF.audio.ui(); selApply(); }
+  });
+  $('selOk').addEventListener('click', () => { if (G.mode === 'select') selConfirm(); });
+  $('selBack').addEventListener('click', () => { if (G.mode === 'select') selBack(); });
 
   // ---------- ボタン設定 ----------
   const cfg = { step: 0, map: {}, prevPressed: new Set(), pad: null };
@@ -403,6 +453,13 @@
       else if (e.code === 'ArrowLeft' || e.code === 'KeyA') menuLR(-1);
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') menuLR(1);
       else if (e.code === 'Enter' || e.code === 'Space') menuOK();
+    } else if (G.mode === 'select') {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') selMove(-1, 0);
+      else if (e.code === 'ArrowRight' || e.code === 'KeyD') selMove(1, 0);
+      else if (e.code === 'ArrowUp' || e.code === 'KeyW') selMove(0, -1);
+      else if (e.code === 'ArrowDown' || e.code === 'KeyS') selMove(0, 1);
+      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyJ') selConfirm();
+      else if (e.code === 'Escape' || e.code === 'Backspace' || e.code === 'KeyK') selBack();
     } else if (G.mode === 'config') { if (e.code === 'Escape') closeConfig(); }
     else if (G.mode === 'moves') { if (e.code === 'Escape' || e.code === 'Enter') { G.mode = 'menu'; $('moves').style.display = 'none'; } }
     else if (G.mode === 'fight') {
@@ -429,6 +486,10 @@
       if (d.y > 0 && padPrev.y <= 0) menuMove(-1); if (d.y < 0 && padPrev.y >= 0) menuMove(1);
       if (d.x > 0 && padPrev.x <= 0) menuLR(1); if (d.x < 0 && padPrev.x >= 0) menuLR(-1);
       if (ok) { BF.audio.init(); menuOK(); }
+    } else if (G.mode === 'select') {
+      if (d.x > 0 && padPrev.x <= 0) selMove(1, 0); if (d.x < 0 && padPrev.x >= 0) selMove(-1, 0);
+      if (d.y > 0 && padPrev.y <= 0) selMove(0, -1); if (d.y < 0 && padPrev.y >= 0) selMove(0, 1);
+      if (ok) { BF.audio.init(); selConfirm(); } else if (back) selBack();
     } else if (G.mode === 'moves') { if (ok || back) { G.mode = 'menu'; $('moves').style.display = 'none'; } }
     else if (G.mode === 'fight') {
       if (G.pausedGame) { if (edgeB(9) || ok) togglePause(); else if (back) { togglePause(); backToMenu(); } }
@@ -523,6 +584,6 @@
     start(mode, stage) { settings.stage = stage || 0; startMatch(mode || '2p', settings.stage); },
     skipIntro() { G.phase = 'fight'; G.phaseT = 0; fighters.forEach((f) => { f.locked = false; }); $('msg').style.opacity = 0; },
     raw(i, r) { G.testRaw = G.testRaw || []; G.testRaw[i] = r; },
-    liveCount: () => live.size, backToMenu, fighters: () => fighters, menuMove, menuLR, menuOK
+    settings, sel, liveCount: () => live.size, backToMenu, fighters: () => fighters, menuMove, menuLR, menuOK
   };
 })(window.BF = window.BF || {});

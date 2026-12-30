@@ -2,7 +2,7 @@
 // 6ボタン = P / K / G / P+K / P+G / K+G。後ろ3つは同時押しマクロ。
 (function (BF) {
   'use strict';
-  const ACTIONS = ['P', 'K', 'G', 'PK', 'PG', 'KG'];
+  const ACTIONS = ['G', 'P', 'K', 'PK', 'PG', 'KG']; // 設定画面の順(下段 左→右: G P K、上段: P+K P+G K+G)
   const ACTION_LABEL = new Proxy({}, { get: (_, a) => BF.i18n.action(a) });
 
   const KB = {
@@ -30,7 +30,8 @@
 
   function loadMap(id) {
     try { const m = JSON.parse(localStorage.getItem('bf_map_' + id)); if (m) return m; } catch (e) { /* noop */ }
-    return { P: 0, K: 1, G: 2, PK: 3, PG: 4, KG: 5 };
+    // 初期値(8BitDo M30 等の標準マッピング): 下段 左→右 = A(0) B(1) C(5) = G P K、上段 = X(2) Y(3) Z(4) = P+K P+G K+G
+    return { G: 0, P: 1, K: 5, PK: 2, PG: 3, KG: 4 };
   }
   function saveMap(id, m) { try { localStorage.setItem('bf_map_' + id, JSON.stringify(m)); } catch (e) { /* noop */ } }
 
