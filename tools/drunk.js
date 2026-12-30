@@ -41,7 +41,9 @@ ok(t3 > t0, 'more damage taken when drunk: lv0=' + t0 + ' lv3=' + t3);
 a.reset(-0.7, 0, Math.PI / 2); b.reset(0.7, 0, -Math.PI / 2); a.drunk = 0; runFrames(10);
 press({ mKG: true }, 3); runFrames(6); b.startMove('doublePalm', G); runFrames(100);
 ok(a.drunk === 0, 'interrupted drink does not count (drunk=' + a.drunk + ')');
-// ラウンド/試合の開始で素面に戻る
+// 酔いは試合中のラウンドをまたいで持ち越し、新しい試合で素面に戻る
+a.drunk = 2; T.nextRound(); runFrames(2);
+ok(T.fighters()[0].drunk === 2, 'drunk level carries over to next round');
 a.drunk = 2; BF.game.setChars([zi, 0]); T.start('2p', 0); runFrames(5);
 ok(T.fighters()[0].drunk === 0, 'new match starts sober');
 console.log(fails ? 'FAILURES ' + fails : 'DRUNK ALL OK'); process.exit(fails ? 1 : 0);
