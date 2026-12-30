@@ -26,12 +26,15 @@
   // コマンドの基本技キー → そのキャラが実際に出す技キー
   // alias の値が null = そのキャラにはその技が無い(戻り値 null)
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  function resolve(ch, key) {
+  // lv: 酔拳の酔いレベル。unlock に書いた技は、そのレベルに達すると使える
+  function resolve(ch, key, lv) {
     const al = ch.alias || {};
-    if (has(al, key)) return al[key];
-    const d = DEFAULT_ALIAS[key];
-    if (d) return has(al, d) ? al[d] : d;
-    return key;
+    let r;
+    if (has(al, key)) r = al[key];
+    else { const d = DEFAULT_ALIAS[key]; r = d ? (has(al, d) ? al[d] : d) : key; }
+    const u = ch.unlock && ch.unlock[key];
+    if (!r && u && (lv || 0) >= u.lv) return u.to;
+    return r;
   }
 
   const CHARS = [
@@ -43,11 +46,14 @@
     },
     {
       id: 'zui', name: '酔拳師 老酔', style: '酔拳', sex: '男', age: 52, height: 168,
-      desc: '千鳥足で揺れる構え。ゆらゆら振る攻撃で間合いを狂わせる。',
+      desc: '千鳥足で揺れる構え。K+Gで酒を飲むほど(最大3杯)攻撃力が上がり、技が増える。ただし酔うほど打たれ弱い。',
       spec: { scale: 0.96, thick: 0.85, shW: 0.95, headR: 1.08, acc: { gourd: true } },
       stance: { lean: 15, sp: 14, hp: 6, hy: -6, las: 20, lao: 30, lae: 70, ras: 45, rao: 28, rae: 60, lls: -10, llo: 18, llk: 22, rls: 14, rlo: 18, rlk: 28, twist: 10, st: 0 },
       sway: 1,
-      alias: { jab: 'backfist', kick: 'hiKick', midKick: 'spinKick', lowKick: 'sweep', elbow: 'backfist', sp2: 'suiPunch', summer: null, axeKick: null },
+      alias: { jab: 'backfist', kick: 'hiKick', midKick: 'spinKick', lowKick: 'sweep', elbow: 'backfist', sp2: 'suiPunch', spinKick: 'drink', summer: null, axeKick: null, sp1: null },
+    drunk: true, // 酒を飲んだ回数(酔いレベル 0-3)で強くなる
+    unlock: { summer: { lv: 1, to: 'summer' }, axeKick: { lv: 2, to: 'axeKick' }, sp1: { lv: 3, to: 'suiRenda' } },
+    label: { summer: { ja: '酔月の宙返り蹴り', en: 'Drunken Moon Flip Kick' }, axeKick: { ja: '酔いどれ踵落とし', en: 'Drunken Axe Kick' } },
       mod: { spd: 0.95, dmg: 1.0, grab: 1.0 }
     },
     {

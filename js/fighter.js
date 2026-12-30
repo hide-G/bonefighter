@@ -46,7 +46,7 @@
       this.phase = ''; this.launched = false; this.juggle = 0; this.ko = false;
       this.lastUp = -9; this.lastDown = -9; this.lastPG = -9; this.th = null; this.poseOverride = null;
       this.locked = false; this.falling = false; this.fallBase = null; this.hipY = this.rig.hipBase; this.airT = 0; this.lastIn = { x: 0, y: 0, G: false };
-      this.faceYaw = null; this.wallDone = false; this.lastDHeld = -9; this.fEdgeT = -9; this.prevF = false; this.winYaw = null;
+      this.faceYaw = null; this.drunk = 0; this.drinkDone = false; this.wallDone = false; this.lastDHeld = -9; this.fEdgeT = -9; this.prevF = false; this.winYaw = null;
       this.rig.show(true);
     }
 
@@ -70,11 +70,11 @@
     }
 
     startMove(key, G) {
-      key = BF.chars.resolve(this.ch, key);
+      key = BF.chars.resolve(this.ch, key, this.drunk);
       if (!key) return false;
       const mv = M[key];
       this.mvKey = key; this.mv = mv; this.mt = 0; this.state = 'move'; this.stT = 0;
-      this.mFrom = Object.assign({}, this.pose); this.applied = new Set(); this.contact = false; this.grabDone = false; this.projDone = false; this.special = !!mv.special;
+      this.mFrom = Object.assign({}, this.pose); this.applied = new Set(); this.contact = false; this.grabDone = false; this.projDone = false; this.drinkDone = false; this.special = !!mv.special;
       this.blendDur = 0; this.buf = null; this.jumped = false;
       G.audio.whoosh();
       G.onMoveStart && G.onMoveStart(this, mv);
@@ -243,9 +243,18 @@
       else if (motion && ev === 'PK') slot = BF.chars.SLOTS.find((x) => x.ev === 'SP2');
       else slot = BF.chars.SLOTS.find((x) => x.ev === ev && x.dir === dir) || BF.chars.SLOTS.find((x) => x.ev === ev && x.dir === 'N');
       if (!slot) return false;
-      if (!BF.chars.resolve(this.ch, slot.base)) return false; // そのキャラには無い技
+      if (!BF.chars.resolve(this.ch, slot.base, this.drunk)) return false; // そのキャラには(まだ)無い技
       this.fEdgeT = -9;
       return this.startMove(slot.base, G) !== false;
+    }
+
+    // 酒を一杯飲む(酔いレベル +1、最大3)
+    addDrink(G) {
+      if (this.drunk >= 3) return;
+      this.drunk++;
+      G.audio.ui && G.audio.ui();
+      G.spark(new BF.Vec3(this.x, this.ground(G) + 1.5 * this.scale, this.z), 0xffc84a, 0.3 + 0.1 * this.drunk);
+      G.onDrink && G.onDrink(this);
     }
 
     // ---- 技の実行 ----
@@ -277,6 +286,7 @@
         }
       }
       if (mv.proj && !this.projDone && this.mt >= mv.proj.t) { this.projDone = true; G.spawnProj(this, mv.proj); }
+      if (mv.drink && !this.drinkDone && this.mt >= mv.drink) { this.drinkDone = true; this.addDrink(G); }
       // 入力バッファ + チェーン
       for (const ev of inp.events) this.buf = { ev, t: G.time };
       if (mv.chain && this.buf && this.contact) {
@@ -352,7 +362,7 @@
       }
       // ダメージ(高低差補正 + 連係補正)
       const dh = Math.max(-1, Math.min(1, att.ground(G) - this.ground(G)));
-      let dmg = hit.dmg * (1 + 0.1 * dh) * att.mod.dmg;
+      let dmg = hit.dmg * (1 + 0.1 * dh) * att.mod.dmg * (1 + 0.15 * att.drunk) * (1 + 0.07 * this.drunk); // 酔うほど攻撃力 +15%/杯、打たれ弱さ +7%/杯
       dmg *= (hit.b === 'footR' || hit.b === 'footL' || hit.b === 'kneeR') ? att.mod.kickDmg : att.mod.punchDmg;
       if (this.launched) dmg *= Math.pow(0.7, this.juggle);
       dmg = Math.round(dmg);
@@ -475,8 +485,9 @@
       p.sp += br * 1.5; p.rlk += br * 3; p.llk += br * 3; p.las += br * 3; p.ras += br * 3;
       const ch = this.ch;
       if (ch.sway && !crouch) { // 酔拳: ゆらゆら揺れる
-        const w = G.time * 2.1 + this.id; p.lean += Math.sin(w) * 7 * (1 - amp * 0.5); p.roll += Math.sin(w * 0.7) * 5; p.twist += Math.sin(w * 0.5) * 10; p.hy -= Math.sin(w * 0.5) * 10;
-        p.las += Math.sin(w * 1.3) * 14; p.ras += Math.cos(w * 1.1) * 14;
+        const sw = 1 + 0.7 * this.drunk; // 酔うほど大きく揺れる
+        const w = G.time * (2.1 + 0.4 * this.drunk) + this.id; p.lean += Math.sin(w) * 7 * sw * (1 - amp * 0.5); p.roll += Math.sin(w * 0.7) * 5 * sw; p.twist += Math.sin(w * 0.5) * 10 * sw; p.hy -= Math.sin(w * 0.5) * 10 * sw;
+        p.las += Math.sin(w * 1.3) * 14 * sw; p.ras += Math.cos(w * 1.1) * 14 * sw;
       }
       if (ch.ginga && !crouch) { // カポエイラ: ジンガ(揺れるステップ)
         const w = G.time * 3.2 + this.id;
@@ -537,6 +548,7 @@
         target = lerpPose(this.blendFrom, target, u, {});
       }
       this.pose = target;
+      if (this.rig.setGourdInHand) this.rig.setGourdInHand(this.state === 'move' && !!this.mv && !!this.mv.drink && this.mt > 0.08 && this.mt < 0.8);
       if (this.h > 0.001) free = true;
       const groundY = this.falling ? -200 : this.ground(G);
       const r = this.rig;

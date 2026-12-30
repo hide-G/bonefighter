@@ -418,6 +418,37 @@
     ])
   };
 
+
+  // ---- 酔拳: 酒を飲むほど強くなる ----
+  // 一杯: 飲み終わり(drink の時刻)に酔いレベル +1。飲んでいる間は無防備で、攻撃されると中断(レベルは上がらない)
+  M.drink = {
+    name: '一杯', cmd: 'K+G', dur: 0.9, trackT: 0, drink: 0.5,
+    anim: A(0.9, [
+      K(0.12, { ras: 20, rao: 30, rae: 40, las: 50, lae: 90, lean: 4, hp: -4 }),
+      K(0.3, { ras: 130, rao: 20, rae: 130, las: 40, lae: 100, hp: -18, lean: -10, sp: -8, rls: 16, lls: -14 }),
+      K(0.55, { ras: 150, rao: 15, rae: 140, las: 40, lae: 100, hp: -34, lean: -16, sp: -12, rls: 10, lls: -10, roll: 4 }),
+      K(0.75, { ras: 120, rao: 20, rae: 100, las: 40, lae: 100, hp: -8, lean: -4, twist: 30, roll: 8 }),
+      K(0.9, {})
+    ])
+  };
+  // 酔八仙乱舞(酔いレベル3で解放): 千鳥足の3連撃
+  M.suiRenda = {
+    name: '酔八仙乱舞', cmd: '必殺', special: true, dur: 1.05, trackT: 0.1, lunge: { t0: 0.1, t1: 0.5, d: 1.1 },
+    anim: A(1.05, [
+      K(0.1, { lean: -10, roll: -12, sp: -8, ras: 150, rao: 50, rae: 30, las: 120, lao: 60, lae: 40, rls: 10, lls: -30, llk: 40, twist: -20 }),
+      K(0.2, { lean: 30, roll: 8, sp: 12, twist: 22, ras: 100, rae: 5, las: 30, lao: 40, lae: 70, rls: 60, rlk: 20, lls: -40, llk: 10, fz: 0.35 }, 'o'),
+      K(0.32, { lean: 26, roll: -10, twist: -22, st: -10, las: 100, lae: 5, ras: 30, rae: 70, rls: 30, rlk: 30, lls: -30, llk: 20, fz: 0.5 }, 'o'),
+      K(0.47, { lean: 32, roll: 10, twist: 24, ras: 104, rae: 5, las: 20, lae: 70, rls: 60, rlk: 20, lls: -40, llk: 10, fz: 0.7 }, 'o'),
+      K(0.7, { lean: 32, roll: 10, twist: 24, ras: 104, rae: 5, las: 20, lae: 70, rls: 60, rlk: 20, lls: -40, llk: 10, fz: 0.7 }),
+      K(1.05, {})
+    ]),
+    hits: [
+      { t0: 0.17, t1: 0.27, b: 'handR', r: 0.2, dmg: 7, lvl: 'm', adv: 0.05, badv: -0.1, kb: 0.3 },
+      { t0: 0.29, t1: 0.39, b: 'handL', r: 0.2, dmg: 7, lvl: 'm', adv: 0.05, badv: -0.1, kb: 0.3 },
+      { t0: 0.43, t1: 0.55, b: 'handR', r: 0.22, dmg: 12, lvl: 'm', adv: 0.3, badv: -0.4, kb: 1.8, kr: 4.5, type: 'kd' }
+    ]
+  };
+
   // 投げ技。grab 成功で BF.throws のスクリプトへ移行
   M.giantSwing = {
     name: '大回転投げ', cmd: '↓→P+G', special: true, dur: 0.7, trackT: 0.1, lunge: { t0: 0.08, t1: 0.2, d: 0.25 },

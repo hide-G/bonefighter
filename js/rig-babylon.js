@@ -87,10 +87,12 @@
         cyl(pv, len, 0.014, 0.008, -len / 2, sm);
       });
     }
-    if (spec.acc.gourd) {
+    let gourdN = null;
+    if (spec.acc.gourd) { // 腰の瓢箪。酒を飲む間は右手に持ち替える
       const gm = mkMat(0xd9a441, 0x6a4a10, 1.0);
-      const l = cyl(hips, 0.16, 0.008, 0.008, 0); l.position.set(-0.16, -0.08, -0.06);
-      ball(hips, 0.05, -0.16, -0.19, -0.06, gm); ball(hips, 0.034, -0.16, -0.12, -0.06, gm);
+      gourdN = node('gourd', hips, -0.16, -0.12, -0.06);
+      const l = cyl(gourdN, 0.16, 0.008, 0.008, 0.04); void l;
+      ball(gourdN, 0.05, 0, -0.07, 0, gm); ball(gourdN, 0.034, 0, 0, 0, gm);
     }
 
     const arms = {}, legs = {};
@@ -127,7 +129,7 @@
       ['elbowL', 0.05], ['elbowR', 0.05]
     ];
     let dirty = true;
-    const refresh = () => { for (const n of all) n.computeWorldMatrix(true); dirty = false; };
+    const refresh = () => { for (const n of all) n.computeWorldMatrix(true); if (gourdN && gourdN._inHand) gourdN.computeWorldMatrix(true); dirty = false; };
 
     // ---- 武器(骨とは別色の棒): 向きは「両手の位置」から決める。両手が必ず武器を握っているように見える ----
     let wn = null, wmeshes = [], wLen = 0, wBack = 0;
@@ -203,6 +205,13 @@
       setXZ(x, z) { root.position.x = x; root.position.z = z; dirty = true; wsync(); },
       show(v) { root.setEnabled(v); if (wn) wn.setEnabled(v); },
       hasWeapon: !!wn,
+      setGourdInHand(v) {
+        if (!gourdN || gourdN._inHand === v) return;
+        gourdN._inHand = v;
+        if (v) { gourdN.parent = nodes.handR; gourdN.position.set(0, -0.02, 0.05); gourdN.rotation.set(Math.PI * 0.85, 0, 0); }
+        else { gourdN.parent = hips; gourdN.position.set(-0.16, -0.12, -0.06); gourdN.rotation.set(0, 0, 0); }
+        dirty = true;
+      },
       // 武器の当たり判定用: 柄(手前)から先端までを割合 f0..f1 で n 点サンプルする
       weaponPts(n, f0, f1, out) {
         if (!wn) return out;
