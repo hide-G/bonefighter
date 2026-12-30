@@ -87,7 +87,7 @@
   };
   G.onKO = (def, att) => {
     if (G.phase !== 'fight') return;
-    G.phase = 'ko'; G.phaseT = 0; G.slow = 0.3; G.roundWinner = att.id;
+    G.phase = 'ko'; G.phaseT = 0; G.slow = 0.3; G.roundWinner = att.id; BF.touch.show(false);
     G.audio.ko(); showMsg(def.falling ? 'RING OUT' : 'K.O.', '', 0);
     fighters.forEach((f) => { f.locked = true; });
   };
@@ -199,6 +199,7 @@
     hud.shown = [100, 100]; hud.combo = [0, 0];
     ctrls.forEach((c) => { c.res = new BF.input.Resolver(); if (c.ai) c.ai = new BF.AI(settings.cpu); });
     G.projs.forEach((p) => R.projRemove(p.h)); G.projs = [];
+    BF.touch.show(true);
     G.timer = ROUND_TIME; G.phase = 'intro'; G.phaseT = 0; G.slow = 1; G.roundWinner = -1; G.winCam = null;
     G.camR = { x: 1, z: 0 };
     camPos.set(0, 2.6, G.stage.fixedCam ? 9.5 : 8); camLook.set(0, 1, 0); // ラウンド開始時はカメラを初期位置へ
@@ -225,7 +226,7 @@
   function backToMenu() {
     clearFighters(); G.winCam = null; G.slow = 1; G.pausedGame = false; G.freeze = 0; $('pause').style.display = 'none';
     if (G.projs) { G.projs.forEach((p) => R.projRemove(p.h)); G.projs = []; }
-    BF.touch.show(false); document.body.classList.remove('infight');
+    BF.touch.show(false); document.body.classList.remove('infight'); document.body.classList.remove('inselect');
     G.mode = 'menu'; $('hud').style.display = 'none'; $('select').style.display = 'none'; $('menu').style.display = 'flex'; showMsg('', '', 1);
     $('msg').style.opacity = 0; renderMenu();
   }
@@ -247,7 +248,7 @@
     if (G.phase === 'fight') {
       G.timer -= dt;
       if (G.timer <= 0) {
-        G.timer = 0; G.phase = 'ko'; G.phaseT = 0; G.slow = 1;
+        G.timer = 0; G.phase = 'ko'; G.phaseT = 0; G.slow = 1; BF.touch.show(false);
         G.roundWinner = a.hp === b.hp ? -1 : (a.hp > b.hp ? 0 : 1);
         showMsg('TIME UP', '', 0); fighters.forEach((f) => { f.locked = true; });
       }
@@ -370,9 +371,9 @@
   const selKey = () => (sel.step === 0 ? 'p1c' : 'p2c');
   function openSelect(mode) {
     sel.mode = mode; sel.step = 0; sel.cursor = tileIdx(settings.p1c);
-    G.mode = 'select'; $('menu').style.display = 'none'; $('select').style.display = 'flex'; selApply();
+    G.mode = 'select'; document.body.classList.add('inselect'); $('menu').style.display = 'none'; $('select').style.display = 'flex'; selApply();
   }
-  function selApply() { settings[selKey()] = tileVal(sel.cursor); saveSettings(); renderSelect(); }
+  function selApply() { settings[selKey()] = tileVal(sel.cursor); saveSettings(); sel.t0 = performance.now() / 1000; renderSelect(); }
   function renderSelect() {
     rebuildDemo(); // 背景の3Dに、選択中のキャラを表示する
     const title = sel.step === 0 ? I.t('sel.p1') : I.t(sel.mode === '1p' ? 'sel.cpu' : 'sel.p2');
@@ -398,12 +399,12 @@
   function selConfirm() {
     BF.audio.ui();
     if (sel.step === 0) { sel.step = 1; sel.cursor = tileIdx(settings.p2c); selApply(); }
-    else { $('select').style.display = 'none'; startMatch(sel.mode, settings.stage); }
+    else { $('select').style.display = 'none'; document.body.classList.remove('inselect'); startMatch(sel.mode, settings.stage); }
   }
   function selBack() {
     BF.audio.ui();
     if (sel.step === 1) { sel.step = 0; sel.cursor = tileIdx(settings.p1c); selApply(); }
-    else { G.mode = 'menu'; $('select').style.display = 'none'; $('menu').style.display = 'flex'; renderMenu(); }
+    else { G.mode = 'menu'; document.body.classList.remove('inselect'); $('select').style.display = 'none'; $('menu').style.display = 'flex'; renderMenu(); }
   }
   $('selGrid').addEventListener('click', (e) => {
     const t = e.target.closest('.tile'); if (!t || G.mode !== 'select') return;
@@ -536,7 +537,11 @@
     } else if (G.mode !== 'fight') {
       // メニュー背景: ステージをゆっくり回す
       const t = now / 1000;
-      if (G.stage.fixedCam) R.setCamera(0, 2.6, 9.5, 0, 1.1, 0);
+      if (G.mode === 'select' && menuDemo) { // 選んだキャラのバストアップ(正面)。選び直すと少し寄ってくる
+        const f = menuDemo.f[sel.step], sc = f.scale, gy = f.ground(G), e = Math.exp(-(t - (sel.t0 || t)) * 7);
+        R.setCamera(f.x + 0.3 * e, gy + 1.2 * sc, f.z + (3.5 + 1.0 * e) * sc, f.x, gy + 0.95 * sc, f.z);
+        R.setSun(f.x, gy, f.z, 3, 9, 6); R.updateEffects(dt);
+      } else if (G.stage.fixedCam) R.setCamera(0, 2.6, 9.5, 0, 1.1, 0);
       else R.setCamera(Math.cos(t * 0.1) * 11, 4.5, Math.sin(t * 0.1) * 11, 0, 0.5, 0);
       R.setSun(0, 0, 0, 6, 12, 5); R.updateEffects(dt);
       if (menuDemo) { menuDemo.update(dt); }
@@ -546,7 +551,7 @@
 
   // メニュー背景用デモ(待機ポーズの2体)
   function rebuildDemo() {
-    const sig = settings.p1c + ',' + settings.p2c;
+    const sig = settings.p1c + ',' + settings.p2c + ',' + (G.mode === 'select' ? 's' + sel.step : 'm');
     if (sig === demoSig || G.mode === 'fight') return;
     demoSig = sig;
     clearFighters(); demoSig = sig;
@@ -554,6 +559,10 @@
     const c0 = CH[settings.p1c < 0 ? 0 : settings.p1c], c1 = CH[settings.p2c < 0 ? 1 : settings.p2c];
     const f = [new BF.Fighter(0, 0xff9a2e, 'A', c0), new BF.Fighter(1, 0x35c6ff, 'B', c1)];
     f[0].reset(-1.1, 0, Math.PI / 2); f[1].reset(1.1, 0, -Math.PI / 2);
+    if (G.mode === 'select') { // 選択中のキャラを中央に置いて正面(カメラ側)を向かせ、もう1人は画面の外へ
+      const me = f[sel.step], other = f[1 - sel.step];
+      me.reset(0, 0, 0); me.faceYaw = 0; other.reset(10, -3, -Math.PI / 2);
+    }
     f.forEach(addF);
     G.fighters = f; fighters = f;
     const idle = { x: 0, y: 0, G: false, events: [], sign: 1 };
