@@ -71,6 +71,7 @@
       const cb = $('combo' + i);
       if (G.time < hud.comboT[i] && hud.combo[i] > 1) { cb.textContent = hud.combo[i] + ' HIT'; cb.style.opacity = 1; } else cb.style.opacity = 0;
       const mn = $('mv' + i); mn.style.opacity = G.time < hud.moveT[i] ? 1 : 0;
+      $('drunk' + i).textContent = f.ch.drunk ? I.t('drunk') + ' ' + '\u25CF'.repeat(f.drunk) + '\u25CB'.repeat(3 - f.drunk) : '';
     }
     $('timer').textContent = Math.max(0, Math.ceil(G.timer));
   }
@@ -579,7 +580,10 @@
   // ---------- 技表 ----------
   function buildMoveList() {
     const v = settings.p1c < 0 ? 0 : settings.p1c, ch = BF.chars.CHARS[v];
-    const rows = BF.chars.SLOTS.map((sl) => { const k = BF.chars.resolve(ch, sl.base); return '<tr' + (k ? '' : ' class="none"') + '><td>' + sl.cmd + '</td><td>' + (k ? I.move(k, ch) : I.t('moves.none')) + '</td></tr>'; }).join('')
+    const rows = BF.chars.SLOTS.map((sl) => {
+      const k = BF.chars.resolve(ch, sl.base), u = !k && ch.unlock && ch.unlock[sl.base]; // 酔いレベルで解放される技
+      return '<tr' + (k ? '' : ' class="none"') + '><td>' + sl.cmd + '</td><td>' + (k ? I.move(k, ch) : u ? I.t('moves.unlock', u.lv, I.move(u.to, ch)) : I.t('moves.none')) + '</td></tr>';
+    }).join('')
       + '<tr><td>' + I.t('moves.axisCmd') + '</td><td>' + I.t('moves.axis') + ': ' + I.t('moves.axisDesc') + '</td></tr>';
     $('movebody').innerHTML = '<div class="small" style="text-align:center;margin-bottom:6px">' + I.t('moves.head', I.char(ch).name) + '</div><table>' + rows + '</table><div class="small" style="margin-top:8px">' + I.t('moves.foot') + '</div>';
   }

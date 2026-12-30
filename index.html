@@ -24,7 +24,9 @@
   #sub{position:absolute;top:52%;width:100%;text-align:center;font-size:24px;text-shadow:0 0 6px #000}
   .combo{position:absolute;top:30%;font-size:44px;font-weight:bold;font-style:italic;color:#ffe066;text-shadow:0 0 8px #f60,0 3px 0 #000}
   #combo0{left:4%} #combo1{right:4%}
-  .mv{position:absolute;top:96px;font-size:20px;text-shadow:0 0 5px #000;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:4px}
+  .drunk{position:absolute;top:94px;font-size:18px;font-weight:bold;color:#ffd24a;text-shadow:0 0 6px #000,0 0 3px #a60;letter-spacing:.1em}
+  #drunk0{left:3%} #drunk1{right:3%}
+  .mv{position:absolute;top:122px;font-size:20px;text-shadow:0 0 5px #000;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:4px}
   #mv0{left:3%} #mv1{right:3%}
   .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
   #menu{display:flex;justify-content:flex-start;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.3))}
@@ -72,7 +74,7 @@
   @media (max-height:520px){
     h1{font-size:30px !important;letter-spacing:2px} #menu h1{font-size:min(56px,12vh) !important} .tag{margin-bottom:4px;font-size:12px} li{font-size:14px;padding:2px 12px;margin:2px 0} ul{min-width:0;width:90vw;max-width:520px}
     .help{display:none} .pf{width:44vw;font-size:11px;padding:4px 8px} #padinfo{font-size:10px;margin-top:4px} #profile{margin-top:4px;gap:8px}
-    .bar{top:14px;height:18px} .nm{top:34px;font-size:13px} .pips{top:52px;font-size:13px} #timer{font-size:30px}
+    .bar{top:14px;height:18px} .nm{top:34px;font-size:13px} .pips{top:52px;font-size:13px} .drunk{top:68px;font-size:12px} .mv{top:88px} #timer{font-size:30px}
     #dpad{width:120px;height:120px} #knob{left:38px;top:38px;width:44px;height:44px}
     #btns{grid-template-columns:repeat(3,56px);gap:6px} .tb{height:56px;font-size:15px} .tb.sm{height:46px;font-size:12px}
   }
@@ -106,6 +108,7 @@
   <div class="bar" id="bar1"><div class="lag" id="lag1"></div><div class="hp" id="hp1"></div></div>
   <div class="nm" id="name0">P1</div><div class="nm" id="name1">P2</div>
   <div class="pips" id="pips0"></div><div class="pips" id="pips1"></div>
+  <div class="drunk" id="drunk0"></div><div class="drunk" id="drunk1"></div>
   <div id="timer">60</div>
   <div class="combo" id="combo0"></div><div class="combo" id="combo1"></div>
   <div class="mv" id="mv0"></div><div class="mv" id="mv1"></div>

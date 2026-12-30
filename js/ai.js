@@ -69,6 +69,8 @@
       const dirD = (t) => this.hold(T + t - 0.03, T + t + 0.1, 0, -1);
       const dirB = (t) => this.hold(T + t - 0.03, T + t + 0.1, -1, 0);
       if (o.state === 'idle' && o.lastIn && o.lastIn.G && d < 1.3 && r < 0.4) { this.press(T + 0.05, 'PG'); return; }
+      if (f.ch.drunk && f.drunk < 3 && d > 1.9 && Math.random() < 0.45) { this.press(T + 0.02, 'KG'); return; }   // 酔拳: 間合いが離れたら一杯飲む
+      if (f.ch.drunk && f.drunk >= 3 && d < 1.5 && Math.random() < 0.3) { this.hold(T, T + 0.1, 0, -1); this.hold(T + 0.1, T + 0.4, 1, 0); this.press(T + 0.2, 'PG'); return; }
       if (d < 1.3 * (f.ch.reach || 1)) {
         if (r < 0.2) { this.press(T + 0.02, 'P'); this.press(T + 0.2, 'P'); if (lv > 1) this.press(T + 0.4, 'K'); }
         else if (r < 0.36) { dirF(0.02); this.press(T + 0.05, 'P'); this.press(T + 0.3, 'P'); this.press(T + 0.55, 'P'); }
