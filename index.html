@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Meiryo","Yu Gothic",sans-serif;color:#fff;user-select:none}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;position:fixed;inset:0;width:100%;-webkit-text-size-adjust:100%;font-family:"Meiryo","Yu Gothic",sans-serif;color:#fff;user-select:none}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
   #hud{position:fixed;inset:0;display:none;pointer-events:none}
   .bar{position:absolute;top:18px;width:41%;height:26px;background:#222;border:2px solid #fff;box-sizing:border-box;overflow:hidden}
@@ -42,7 +42,7 @@
   .help{max-width:760px;font-size:15px;line-height:1.6;margin-top:14px;opacity:.9}
   #moves{overflow:auto}
 
-  html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
   #msg{font-size:min(72px,12vmin)} #sub{font-size:min(24px,4vmin)}
   #menu{overflow:auto}
   /* 内容が画面より高いときに上が切れないよう、余白だけを上下に伸縮させる */
@@ -52,7 +52,12 @@
   #touch{position:fixed;inset:0;display:none;pointer-events:none;z-index:30}
   #touch>*{pointer-events:auto}
   #dpad{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);touch-action:none}
-  #dpad .ar{position:absolute;font-size:22px;color:rgba(255,255,255,.55);pointer-events:none}
+  #dpad .ar{position:absolute;width:0;height:0;border-style:solid;pointer-events:none;opacity:.55;transition:opacity .05s}
+  #dpad .ar.on{opacity:1;filter:drop-shadow(0 0 6px #ffb000)}
+  #dpad .ar.u{left:calc(50% - 12px);top:9px;border-width:0 12px 19px 12px;border-color:transparent transparent #fff transparent}
+  #dpad .ar.d{left:calc(50% - 12px);bottom:9px;border-width:19px 12px 0 12px;border-color:#fff transparent transparent transparent}
+  #dpad .ar.l{top:calc(50% - 12px);left:9px;border-width:12px 19px 12px 0;border-color:transparent #fff transparent transparent}
+  #dpad .ar.r{top:calc(50% - 12px);right:9px;border-width:12px 0 12px 19px;border-color:transparent transparent transparent #fff}
   #knob{position:absolute;left:50px;top:50px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none}
   #btns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,68px);gap:10px}
   .tb{height:68px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center;touch-action:none;text-shadow:0 0 4px #000}
@@ -86,7 +91,7 @@
   #selBtns button{font-size:18px;padding:6px 26px;border-radius:6px;border:1px solid #fff;background:#222;color:#fff;cursor:pointer}
   #selBtns #selOk{background:#f4a300;color:#111;font-weight:bold}
   #selHint{margin-top:6px;opacity:.8}
-  @media (max-height:520px){ body.infight #ver{display:none} }
+  @media (max-height:520px){ body.infight #ver,body.inselect #ver{display:none} }
   @media (max-height:520px){ #selTitle{font-size:20px} #selProfile{font-size:11px;padding:4px 10px;margin-bottom:4px;line-height:1.35} #selGrid{gap:4px} .tile{min-height:32px;padding:3px 2px} .tile b{font-size:12px} .tile span{display:none} #selBtns button{font-size:14px;padding:3px 18px} #selBtns{margin-top:4px} #selHint{display:none} #select{padding:4px 0} }
   #ver{position:fixed;top:3px;right:8px;font-size:11px;text-shadow:0 0 3px #000;pointer-events:none;z-index:50;display:flex;align-items:center;gap:6px}
   #vertxt{opacity:.65}
@@ -140,7 +145,7 @@
 <div id="pause" class="ov"><h1>PAUSE</h1><div data-i18n="pause.hint"></div><div><button id="presume" data-i18n="pause.resume"></button><button id="pmenu" data-i18n="pause.menu"></button></div></div>
 
 <div id="touch">
-  <div id="dpad"><span class="ar" style="left:64px;top:4px">▲</span><span class="ar" style="left:64px;bottom:4px">▼</span><span class="ar" style="left:6px;top:60px">◀</span><span class="ar" style="right:6px;top:60px">▶</span><div id="knob"></div></div>
+  <div id="dpad"><i class="ar u"></i><i class="ar d"></i><i class="ar l"></i><i class="ar r"></i><div id="knob"></div></div>
   <div id="tpause">Ⅱ</div>
   <div id="btns">
     <div class="tb ax" id="bAX">AXIS P+K+G</div>

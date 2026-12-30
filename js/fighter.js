@@ -38,7 +38,7 @@
       this.phase = ''; this.launched = false; this.juggle = 0; this.ko = false;
       this.lastUp = -9; this.lastDown = -9; this.lastPG = -9; this.th = null; this.poseOverride = null;
       this.locked = false; this.falling = false; this.fallBase = null; this.hipY = this.rig.hipBase; this.airT = 0; this.lastIn = { x: 0, y: 0, G: false };
-      this.wallDone = false; this.lastDHeld = -9; this.fEdgeT = -9; this.prevF = false; this.winYaw = null;
+      this.faceYaw = null; this.wallDone = false; this.lastDHeld = -9; this.fEdgeT = -9; this.prevF = false; this.winYaw = null;
       this.rig.show(true);
     }
 
@@ -137,7 +137,7 @@
 
     // ---- 待機/歩き ----
     updateIdle(dt, inp, D, fwdIn, toOpp, G) {
-      this.yawToward(toOpp, dt);
+      this.yawToward(this.faceYaw != null ? this.faceYaw : toOpp, dt); // faceYaw: キャラ選択のバストアップで正面(カメラ側)を向く
       const fdx = Math.sin(this.yaw), fdz = Math.cos(this.yaw);
       const crouch = D.D, guard = inp.G;
       // P+K+G = 軸移動: 同時に ↑ なら画面奥、↓ なら手前へ
