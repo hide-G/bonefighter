@@ -1,4 +1,4 @@
-# BONE FIGHTER(骨闘)  v0.5.1
+# BONE FIGHTER(骨闘)  v0.5.2
 
 骨格(棒線)だけの3D対戦格闘ゲーム。インストール不要、HTML + JS のみ。
 
