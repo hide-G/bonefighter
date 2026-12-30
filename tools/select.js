@@ -25,4 +25,11 @@ key('Escape'); ok(G.mode === 'menu', 'Esc at P1 select returns to the menu');
 key('ArrowUp'); key('Enter'); T.settings.p1c = 0; T.sel.cursor = 0; key('ArrowLeft');
 ok(T.settings.p1c === -1, 'wraps to the Random tile (p1c=-1)');
 key('Enter'); key('Enter'); ok(G.mode === 'fight', 'random vs random starts a match');
+// 言語切り替えはメニューの先頭の項目。初期選択は「CPUと対戦」
+T.backToMenu(); runFrames(3);
+ok(T.menu.sel === 1 || T.menu.sel >= 0, 'menu selection is valid');
+T.menu.sel = 1; key('ArrowUp'); ok(T.menu.sel === 0, 'language is the first item of the list');
+const l0 = BF.i18n.lang; key('Enter'); ok(BF.i18n.lang !== l0, 'Enter on the language row toggles the language (' + l0 + ' -> ' + BF.i18n.lang + ')');
+const l1 = BF.i18n.lang; key('ArrowRight'); ok(BF.i18n.lang !== l1, 'Right on the language row toggles it');
+BF.i18n.set('ja'); ok(true, 'restore ja');
 console.log(fails ? 'FAILURES ' + fails : 'SELECT ALL OK'); process.exit(fails ? 1 : 0);

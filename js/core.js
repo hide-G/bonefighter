@@ -334,7 +334,7 @@
   }
 
   // ---------- メニュー ----------
-  const menu = { sel: 0, screen: 'main' };
+  const menu = { sel: 1, screen: 'main' }; // 先頭は言語切り替え。初期選択は「CPUと対戦」(Enterですぐ始められる)
   const NCH = BF.chars.CHARS.length;
   function charLabel(v) { return v < 0 ? I.t('random') : I.char(BF.chars.CHARS[v]).name; }
   function cycleChar(v, d) { let n = v + d; if (n < -1) n = NCH - 1; if (n >= NCH) n = -1; return n; }
@@ -345,11 +345,11 @@
   }
   const LA = '\u25C0\uFE0E', RA = '\u25B6\uFE0E'; // iOS で絵文字(青い四角)にならないよう text 表示を指定
   const ITEMS = () => [
+    { t: '<span class="lbl">' + I.t('menu.lang') + '</span> <span class="seg' + (I.lang === 'ja' ? ' on' : '') + '" data-lang="ja">日本語</span><span class="seg' + (I.lang === 'en' ? ' on' : '') + '" data-lang="en">English</span>', lr: () => { I.toggle(); }, a: () => { I.toggle(); } },
     { t: I.t('menu.cpu'), a: () => openSelect('1p') },
     { t: I.t('menu.2p'), a: () => openSelect('2p') },
     { t: I.t('menu.stage') + '  ' + LA + ' ' + I.stage(BF.stages.list[settings.stage]) + ' ' + RA, lr: (d) => { settings.stage = (settings.stage + d + BF.stages.list.length) % BF.stages.list.length; setStage(settings.stage); } },
     { t: I.t('menu.level') + '  ' + LA + ' ' + I.t('level.' + settings.cpu) + ' ' + RA, lr: (d) => { settings.cpu = Math.min(3, Math.max(1, settings.cpu + d)); } },
-    { t: I.t('menu.lang') + '  ' + LA + ' ' + (I.lang === 'ja' ? '日本語' : 'English') + ' ' + RA, lr: () => { I.toggle(); } },
     { t: I.t('menu.config'), a: () => openConfig() },
     { t: I.t('menu.moves'), a: () => openMoves() }
   ];
@@ -509,6 +509,7 @@
   // ---------- タッチ操作(メニュー / ポーズ / 試合終了) ----------
   $('items').addEventListener('click', (e) => {
     const li = e.target.closest('li'); if (!li || G.mode !== 'menu') return;
+    const seg = e.target.closest('.seg'); if (seg) { I.set(seg.getAttribute('data-lang')); BF.audio.ui(); return; }
     const i = [...li.parentNode.children].indexOf(li); menu.sel = i;
     const it = ITEMS()[i], r = li.getBoundingClientRect(), u = (e.clientX - r.left) / r.width;
     if (it.lr) menuLR(u < 0.5 ? -1 : 1); else menuOK();
@@ -524,6 +525,7 @@
   let last = performance.now(), acc = 0, started = false;
   function frame(now) {
     requestAnimationFrame(frame);
+    document.body.classList.toggle('inmenu', G.mode === 'menu');
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     pollPadUI();
     if (G.mode === 'config') updateConfig();
@@ -597,6 +599,6 @@
     start(mode, stage) { settings.stage = stage || 0; startMatch(mode || '2p', settings.stage); },
     skipIntro() { G.phase = 'fight'; G.phaseT = 0; fighters.forEach((f) => { f.locked = false; }); $('msg').style.opacity = 0; },
     raw(i, r) { G.testRaw = G.testRaw || []; G.testRaw[i] = r; },
-    settings, sel, liveCount: () => live.size, backToMenu, fighters: () => fighters, menuMove, menuLR, menuOK
+    settings, sel, menu, liveCount: () => live.size, backToMenu, fighters: () => fighters, menuMove, menuLR, menuOK
   };
 })(window.BF = window.BF || {});
