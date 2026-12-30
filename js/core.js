@@ -195,7 +195,9 @@
     G.round++;
     const st = G.stage;
     const [a, b] = fighters;
+    const dr = [a.drunk, b.drunk]; // 酔いは試合中ずっと持ち越す
     a.reset(-1.1, 0, Math.PI / 2); b.reset(1.1, 0, -Math.PI / 2);
+    a.drunk = dr[0]; b.drunk = dr[1];
     a.locked = b.locked = true;
     hud.shown = [100, 100]; hud.combo = [0, 0];
     ctrls.forEach((c) => { c.res = new BF.input.Resolver(); if (c.ai) c.ai = new BF.AI(settings.cpu); });
@@ -599,6 +601,6 @@
     start(mode, stage) { settings.stage = stage || 0; startMatch(mode || '2p', settings.stage); },
     skipIntro() { G.phase = 'fight'; G.phaseT = 0; fighters.forEach((f) => { f.locked = false; }); $('msg').style.opacity = 0; },
     raw(i, r) { G.testRaw = G.testRaw || []; G.testRaw[i] = r; },
-    settings, sel, menu, liveCount: () => live.size, backToMenu, fighters: () => fighters, menuMove, menuLR, menuOK
+    settings, sel, menu, liveCount: () => live.size, backToMenu, fighters: () => fighters, nextRound, menuMove, menuLR, menuOK
   };
 })(window.BF = window.BF || {});
