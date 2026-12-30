@@ -126,6 +126,30 @@
     mod: { spd: 1.05, dmg: 1.0, grab: 0.9, kickDmg: 1.15, punchDmg: 0.7 }
   });
 
+  // ---- 武器キャラ(武器は骨とは別色の棒。腕の角度は tools/weapon-gen.js が「武器をこの位置・向きに」から求めて js/moves-weapon.js に出力) ----
+  CHARS.push({
+    id: 'kendo', name: '剣道部 蒼', style: '剣道', sex: '男', age: 17, height: 171,
+    desc: '竹刀の長い間合いで、面・小手・胴を打ち分ける高校生。蹴りは使わず、投げの代わりに体当たり。',
+    spec: { scale: 0.98, shW: 0.95, thick: 0.85, headR: 1.04, acc: { headband: 0xffffff, belt: 0x1a2a55 },
+      weapon: { kind: 'shinai', len: 1.15, back: 0.06, sep: 0.2, color: 0xe9d7a1, handleColor: 0x3b2a1a, tipColor: 0xcfa24a } },
+    stance: { lean: 4, sp: 4, twist: 14, st: 0, hp: -2, hy: -14, lls: -14, llo: 8, llk: 18, rls: 22, rlo: 6, rlk: 20 },
+    alias: { throw: 'taiatari', sp1: null, jab: 'k_kote', elbow: 'k_men', backfist: 'k_hikimen', lowPunch: 'k_do', kick: 'k_tsuki', midKick: null, lowKick: null,
+      doublePalm: 'k_kotemen', summer: null, sp2: 'k_menIppon', spinKick: null, axeKick: null, sweep: null },
+    label: { taiatari: { ja: '体当たり', en: 'Tai-atari (Body Check)' } },
+    reach: 1.45, mod: { spd: 1.08, dmg: 0.95, grab: 1.0 }
+  });
+  CHARS.push({
+    id: 'naginata', name: '薙刀家 凛', style: '薙刀', sex: '女', age: 20, height: 163,
+    desc: '長い薙刀で間合いを支配する女子大生。足元の払いと回転が得意。投げの代わりに体当たり。',
+    spec: { scale: 0.95, shW: 0.85, hipW: 1.1, thick: 0.78, acc: { ponytail: true, headband: 0xe03a5a, belt: 0xffffff },
+      weapon: { kind: 'naginata', len: 1.9, back: 0.14, sep: 0.5, color: 0x9a6a3a, bladeColor: 0xe6eef8, capColor: 0xb8b8c0 } },
+    stance: { lean: 6, sp: 6, twist: 24, st: 0, hp: -3, hy: -20, lls: -18, llo: 10, llk: 20, rls: 24, rlo: 8, rlk: 22 },
+    alias: { throw: 'taiatari', sp1: null, jab: 'n_tsuki', elbow: 'n_men', backfist: 'n_ishizuki', lowPunch: 'n_sune', kick: 'n_barai', midKick: 'n_nagiharai', lowKick: null,
+      doublePalm: 'n_kaiten', summer: null, sp2: 'n_senpu', spinKick: null, axeKick: null, sweep: null },
+    label: { taiatari: { ja: '体当たり', en: 'Tai-atari (Body Check)' } },
+    reach: 1.7, mod: { spd: 0.93, dmg: 0.92, grab: 1.0 }
+  });
+
   const byId = (id) => CHARS.find((c) => c.id === id);
   BF.chars = { CHARS, SLOTS, DEFAULT_ALIAS, resolve, byId };
 })(window.BF = window.BF || {});

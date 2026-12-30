@@ -7,4 +7,5 @@ node slots.js | tail -1
 node projtest.js | tail -1
 node rect.js | tail -1
 node select.js | tail -1
+node weapon-check.js | tail -1
 node soak.js | tail -3
