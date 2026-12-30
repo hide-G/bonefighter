@@ -24,7 +24,7 @@
   #sub{position:absolute;top:52%;width:100%;text-align:center;font-size:24px;text-shadow:0 0 6px #000}
   .combo{position:absolute;top:30%;font-size:44px;font-weight:bold;font-style:italic;color:#ffe066;text-shadow:0 0 8px #f60,0 3px 0 #000}
   #combo0{left:4%} #combo1{right:4%}
-  .mv{position:absolute;bottom:26px;font-size:22px;text-shadow:0 0 5px #000;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:4px}
+  .mv{position:absolute;top:96px;font-size:20px;text-shadow:0 0 5px #000;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:4px}
   #mv0{left:3%} #mv1{right:3%}
   .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
   #menu{display:flex;justify-content:flex-start;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.3))}
@@ -72,6 +72,22 @@
     #btns{grid-template-columns:repeat(3,56px);gap:6px} .tb{height:56px;font-size:15px} .tb.sm{height:46px;font-size:12px}
   }
   #pause button{margin:6px;font-size:20px;padding:8px 20px;border-radius:6px;border:1px solid #fff;background:#222;color:#fff}
+  /* キャラクター選択 */
+  #select{justify-content:flex-start;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 46%,rgba(0,0,0,.78));padding:10px 0}
+  #selTitle{font-weight:900;font-size:min(40px,6vh);line-height:1.1;letter-spacing:.06em;text-shadow:0 0 14px #f80,0 3px 0 #6a2a00;text-align:center}
+  #selTitle small{display:block;font-size:.4em;letter-spacing:.1em;opacity:.85;text-shadow:none;margin-top:4px}
+  #selSpace{flex:1 1 auto}
+  #selProfile{width:min(760px,92vw);background:rgba(0,0,0,.55);border-radius:6px;padding:8px 14px;font-size:15px;line-height:1.5;margin-bottom:8px}
+  #selGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(860px,94vw)}
+  .tile{background:rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 4px;text-align:center;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+  .tile b{font-size:16px;display:block}.tile span{font-size:11px;opacity:.85}
+  .tile.sel{background:#f4a300;color:#111;border-color:#fff;box-shadow:0 0 14px #f4a300}
+  #selBtns{display:flex;gap:12px;margin-top:8px}
+  #selBtns button{font-size:18px;padding:6px 26px;border-radius:6px;border:1px solid #fff;background:#222;color:#fff;cursor:pointer}
+  #selBtns #selOk{background:#f4a300;color:#111;font-weight:bold}
+  #selHint{margin-top:6px;opacity:.8}
+  @media (max-height:520px){ body.infight #ver{display:none} }
+  @media (max-height:520px){ #selTitle{font-size:20px} #selProfile{font-size:11px;padding:4px 10px;margin-bottom:4px;line-height:1.35} #selGrid{gap:4px} .tile{min-height:32px;padding:3px 2px} .tile b{font-size:12px} .tile span{display:none} #selBtns button{font-size:14px;padding:3px 18px} #selBtns{margin-top:4px} #selHint{display:none} #select{padding:4px 0} }
   #ver{position:fixed;top:3px;right:8px;font-size:11px;text-shadow:0 0 3px #000;pointer-events:none;z-index:50;display:flex;align-items:center;gap:6px}
   #vertxt{opacity:.65}
   #langbtn{pointer-events:auto;font-size:10px;line-height:12px;padding:0 6px;border-radius:3px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
@@ -100,6 +116,15 @@
   <div class="help" data-i18n-html="help"></div>
 </div>
 
+<div id="select" class="ov">
+  <div id="selTitle"></div>
+  <div id="selSpace"></div>
+  <div id="selProfile"></div>
+  <div id="selGrid"></div>
+  <div id="selBtns"><button id="selBack"></button><button id="selOk"></button></div>
+  <div id="selHint" class="small"></div>
+</div>
+
 <div id="config" class="ov">
   <h1 style="font-size:36px" data-i18n="cfg.title"></h1>
   <div id="cfgbody" style="text-align:center;font-size:24px"></div>
@@ -120,7 +145,7 @@
   <div id="btns">
     <div class="tb ax" id="bAX">AXIS P+K+G</div>
     <div class="tb sm" id="bPK">P+K</div><div class="tb sm" id="bPG">P+G</div><div class="tb sm" id="bKG">K+G</div>
-    <div class="tb" id="bP">P</div><div class="tb" id="bK">K</div><div class="tb" id="bG">G</div>
+    <div class="tb" id="bG">G</div><div class="tb" id="bP">P</div><div class="tb" id="bK">K</div>
   </div>
 </div>
 <div id="rotate" data-i18n="rotate"></div>
