@@ -68,27 +68,26 @@
       }
     },
     {
-      id: 'container', name: 'コンテナの中(閉鎖空間・段差あり)', R: 4.8, ringout: false,
-      sky: 0x101216, fog: 0x15181d, fogNear: 14, fogFar: 40, hemi: 0.6, sun: 0.5,
-      camBox: { hx: 12.2, hz: 6.2, hy: 4.9 },
+      // 長方形の壁だけで囲まれた細長い空間。手前の壁は取り払った断面で、カメラは常に長辺の手前側から映す
+      id: 'container', name: 'コンテナの中(長方形の壁・閉鎖空間)', R: 10.4, ringout: false,
+      rect: { hx: 10, hz: 3.4 }, fixedCam: true, wallHit: true, floorColor: 0x0b0d10,
+      sky: 0x0e1014, fog: 0x14171c, fogNear: 22, fogFar: 55, hemi: 0.7, sun: 0.5,
       colA: 0x8a6a45, colB: 0x7a5c3b,
-      height: (x) => 0.35 * ss(2.0, 2.6, x),
+      height: () => 0,
       decor() {
-        // 巨大な貨物コンテナの内側(床・波板の壁・天井・照明・積み荷・奥の開いた扉)
-        const d = [], HX = 13, HZ = 7, H = 5.6;
-        d.push({ t: 'box', w: HX * 2 + 0.8, h: 0.2, d: HZ * 2 + 0.8, p: [0, -0.13, 0], c: 0x4b4338 });
-        d.push({ t: 'box', w: HX * 2 + 0.8, h: H, d: 0.4, p: [0, H / 2, HZ + 0.2], c: 0x27415c });
+        const d = [], HX = 10, HZ = 3.4, H = 4.4;
+        // 奥の壁・両端の壁(手前の壁は無し)
         d.push({ t: 'box', w: HX * 2 + 0.8, h: H, d: 0.4, p: [0, H / 2, -HZ - 0.2], c: 0x27415c });
-        d.push({ t: 'box', w: 0.4, h: H, d: HZ * 2 + 0.8, p: [HX + 0.2, H / 2, 0], c: 0x27415c });
-        d.push({ t: 'box', w: 0.4, h: H, d: HZ * 2 + 0.8, p: [-HX - 0.2, H / 2, 0], c: 0x27415c });
-        d.push({ t: 'box', w: HX * 2 + 0.8, h: 0.3, d: HZ * 2 + 0.8, p: [0, H + 0.1, 0], c: 0x1a222b });
-        for (let x = -HX + 0.4; x <= HX - 0.4; x += 0.6) for (const sz of [-1, 1]) d.push({ t: 'box', w: 0.12, h: H - 0.2, d: 0.12, p: [x, H / 2, sz * (HZ - 0.07)], c: 0x34587a });
-        for (let z = -HZ + 0.4; z <= HZ - 0.4; z += 0.6) for (const sx of [-1, 1]) d.push({ t: 'box', w: 0.12, h: H - 0.2, d: 0.12, p: [sx * (HX - 0.07), H / 2, z], c: 0x34587a });
-        for (let x = -10; x <= 10; x += 5) for (const z of [-4.5, 0, 4.5]) d.push({ t: 'box', w: 0.9, h: 0.12, d: 0.3, p: [x, H - 0.1, z], c: 0xfff2c0, unlit: true });
-        d.push({ t: 'box', w: 0.06, h: 3.4, d: 2.6, p: [-HX + 0.02, 1.9, 0], c: 0xdfe9f2, unlit: true });
-        const crates = [[-9, 0.6, -5.6], [-9, 1.8, -5.6], [-7.6, 0.6, -5.7], [9, 0.6, 5.5], [9, 1.8, 5.5], [10.4, 0.6, 5.6], [-11.5, 0.6, 3], [11, 0.6, -4.5], [11, 1.8, -4.5]];
-        crates.forEach((p, i) => d.push({ t: 'box', w: 1.2, h: 1.2, d: 1.2, ry: i * 0.3, p, c: i % 2 ? 0x6b4f30 : 0x8a6a45 }));
-        [[8, -5.8], [6.9, -5.9], [-4, 6.0], [-5.1, 6.1]].forEach((p) => d.push({ t: 'cyl', rt: 0.35, rb: 0.35, h: 0.9, seg: 10, p: [p[0], 0.45, p[1]], c: 0xb0432e }));
+        d.push({ t: 'box', w: 0.4, h: H, d: HZ * 2 + 0.4, p: [HX + 0.2, H / 2, -0.2], c: 0x27415c });
+        d.push({ t: 'box', w: 0.4, h: H, d: HZ * 2 + 0.4, p: [-HX - 0.2, H / 2, -0.2], c: 0x27415c });
+        // 波板のうね(縦リブ)
+        for (let x = -HX + 0.3; x <= HX - 0.3; x += 0.5) d.push({ t: 'box', w: 0.12, h: H - 0.2, d: 0.14, p: [x, H / 2, -HZ + 0.05], c: 0x34587a });
+        for (let z = -HZ + 0.3; z <= HZ - 0.3; z += 0.5) for (const sx of [-1, 1]) d.push({ t: 'box', w: 0.14, h: H - 0.2, d: 0.12, p: [sx * (HX - 0.05), H / 2, z], c: 0x34587a });
+        // 上部の照明帯と、片端の開いた扉(外光)
+        for (let x = -7.5; x <= 7.5; x += 2.5) d.push({ t: 'box', w: 1.0, h: 0.1, d: 0.12, p: [x, H - 0.45, -HZ + 0.14], c: 0xfff2c0, unlit: true });
+        d.push({ t: 'box', w: 0.06, h: 3.0, d: 2.4, p: [-HX + 0.1, 1.6, 0], c: 0xdfe9f2, unlit: true });
+        // 床の黄色い安全ライン
+        for (let x = -9; x <= 9; x += 2.2) d.push({ t: 'box', w: 1.2, h: 0.02, d: 0.12, p: [x, 0.012, 0], c: 0xd8b020 });
         return d;
       }
     }
@@ -96,8 +95,39 @@
 
   function get(id) { return STAGES.find((s) => s.id === id); }
 
+  // 戦える範囲を壁の内側に収める。円形ステージは半径、長方形ステージは辺で制限。戻り値: 位置を補正したか
+  function clampXZ(st, p, m) {
+    if (st.rect) {
+      const lx = st.rect.hx - m, lz = st.rect.hz - m; let hit = false;
+      if (p.x > lx) { p.x = lx; hit = true; } else if (p.x < -lx) { p.x = -lx; hit = true; }
+      if (p.z > lz) { p.z = lz; hit = true; } else if (p.z < -lz) { p.z = -lz; hit = true; }
+      return hit;
+    }
+    const r = Math.hypot(p.x, p.z), lim = st.R - m;
+    if (r > lim) { p.x *= lim / r; p.z *= lim / r; return true; }
+    return false;
+  }
+
+  // 長方形グリッドの地形データ
+  function terrainRect(st) {
+    const hx = st.rect.hx, hz = st.rect.hz, cell = 0.5, nx = Math.round(hx * 2 / cell), nz = Math.round(hz * 2 / cell);
+    const pos = [], col = [], idx = [];
+    const c3 = (c) => [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255];
+    const cA = c3(st.colA), cB = c3(st.colB);
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
+      const x = -hx + i * cell, z = -hz + j * cell; pos.push(x, st.height(x, z), z);
+      const c = (i + j) % 2 ? cA : cB; col.push(c[0], c[1], c[2]);
+    }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const a = i * (nz + 1) + j, b = a + nz + 1; idx.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+    const rim = [[-hx, 0.02, -hz], [hx, 0.02, -hz], [hx, 0.02, hz], [-hx, 0.02, hz]];
+    return { pos, col, idx, rim, posts: [], decor: st.decor ? st.decor() : [] };
+  }
+
   // 極座標グリッドの地形データ(三角形リスト)
   function terrain(st) {
+    if (st.rect) return terrainRect(st);
     const rings = 36, segs = 72, R = st.R;
     const pos = [], col = [], idx = [];
     const cA = [(st.colA >> 16 & 255) / 255, (st.colA >> 8 & 255) / 255, (st.colA & 255) / 255];
@@ -122,5 +152,5 @@
     return { pos, col, idx, rim, posts, decor: st.decor ? st.decor() : [] };
   }
 
-  BF.stages = { list: STAGES, get, terrain };
+  BF.stages = { list: STAGES, get, terrain, clampXZ };
 })(window.BF = window.BF || {});

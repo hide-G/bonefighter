@@ -38,7 +38,7 @@
       this.phase = ''; this.launched = false; this.juggle = 0; this.ko = false;
       this.lastUp = -9; this.lastDown = -9; this.lastPG = -9; this.th = null; this.poseOverride = null;
       this.locked = false; this.falling = false; this.fallBase = null; this.hipY = this.rig.hipBase; this.airT = 0; this.lastIn = { x: 0, y: 0, G: false };
-      this.lastDHeld = -9; this.fEdgeT = -9; this.prevF = false; this.winYaw = null;
+      this.wallDone = false; this.lastDHeld = -9; this.fEdgeT = -9; this.prevF = false; this.winYaw = null;
       this.rig.show(true);
     }
 
@@ -130,8 +130,8 @@
           this.falling = true; this.state = 'fall'; this.stT = 0; this.vy = 0; this.anim = null;
           G.onRingOut && G.onRingOut(this);
         }
-      } else if (r > st.R - 0.35) {
-        const k = (st.R - 0.35) / r; this.x *= k; this.z *= k;
+      } else if (BF.stages.clampXZ(st, this, 0.35) && st.wallHit && this.state === 'down' && this.phase === 'fall' && !this.wallDone && Math.hypot(this.vx, this.vz) > 2.5) {
+        this.wallDone = true; G.onWallHit && G.onWallHit(this); // 壁ギミック: 吹き飛ばされて壁に激突
       }
     }
 
@@ -372,7 +372,7 @@
       if (this.phase === 'fall') {
         this.airPhysics(dt, G);
         if (this.h <= 0 && this.vy <= 0 && this.stT > 0.06) {
-          this.h = 0; this.vy = 0; this.phase = 'lie'; this.stT = 0; this.launched = false; this.juggle = 0; this.ax = this.az = 0;
+          this.h = 0; this.vy = 0; this.phase = 'lie'; this.stT = 0; this.launched = false; this.juggle = 0; this.ax = this.az = 0; this.wallDone = false;
           this.kr = 6; this.anim = null; this.startBlend(0.08);
           G.audio.hit(12); G.spark(new BF.Vec3(this.x, this.ground(G) + 0.1, this.z), 0xd8d0c0, 0.25);
           if (this.th) this.th = null;
@@ -398,9 +398,8 @@
       this.yaw = r.att.yaw; this.poseOverride = r.att.pose;
       if (r.att.adv != null) { // 寄り切り: 攻撃側が前進(土俵際で止まる)
         let nx = th.sx + Math.sin(th.a0) * r.att.adv, nz = th.sz + Math.cos(th.a0) * r.att.adv;
-        const lim = G.stage.R - 0.5, rr = Math.hypot(nx, nz);
-        if (rr > lim) { nx *= lim / rr; nz *= lim / rr; }
-        this.x = nx; this.z = nz;
+        const q = { x: nx, z: nz }; BF.stages.clampXZ(G.stage, q, 0.5);
+        this.x = q.x; this.z = q.z;
       }
       if (!th.released) {
         const v = r.vic;

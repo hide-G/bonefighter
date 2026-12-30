@@ -90,6 +90,15 @@
     G.audio.ko(); showMsg(def.falling ? 'RING OUT' : 'K.O.', '', 0);
     fighters.forEach((f) => { f.locked = true; });
   };
+  // 壁ギミック: 吹き飛ばされて壁にぶつかるとダメージと跳ね返り
+  G.onWallHit = (f) => {
+    const att = fighters[1 - f.id];
+    f.hp = Math.max(0, f.hp - 5); f.vx *= -0.35; f.vz *= -0.35; f.vy = Math.max(f.vy, 2.2);
+    G.audio.heavy(); G.shake(0.35); G.hitstop(0.05);
+    G.spark(new BF.Vec3(f.x, f.ground(G) + f.h + 0.9, f.z), 0xffffff, 0.5);
+    showMsg(I.t('wall'), '', 500);
+    if (f.hp <= 0) { f.ko = true; G.onKO(f, att); }
+  };
   G.onRingOut = (f) => { f.hp = 0; f.ko = true; G.onKO(f, fighters[1 - f.id]); };
 
   // ---------- 投げ ----------
@@ -191,6 +200,7 @@
     G.projs.forEach((p) => R.projRemove(p.h)); G.projs = [];
     G.timer = ROUND_TIME; G.phase = 'intro'; G.phaseT = 0; G.slow = 1; G.roundWinner = -1; G.winCam = null;
     G.camR = { x: 1, z: 0 };
+    camPos.set(0, 2.6, G.stage.fixedCam ? 9.5 : 8); camLook.set(0, 1, 0); // ラウンド開始時はカメラを初期位置へ
     showMsg('ROUND ' + G.round, '', 0); G.audio.bell();
   }
 
@@ -227,7 +237,8 @@
     // カメラ基準ベクトル
     let rx = b.x - a.x, rz = b.z - a.z; const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
     const k = Math.min(1, dt * 10);
-    G.camR.x += (rx - G.camR.x) * k; G.camR.z += (rz - G.camR.z) * k;
+    if (G.stage.fixedCam) { G.camR.x = 1; G.camR.z = 0; } // 長方形ステージ: 長辺の手前側に固定
+    else { G.camR.x += (rx - G.camR.x) * k; G.camR.z += (rz - G.camR.z) * k; }
     const cl = Math.hypot(G.camR.x, G.camR.z) || 1; G.camR.x /= cl; G.camR.z /= cl;
     G.camN = { x: -G.camR.z, z: G.camR.x };
 
@@ -250,7 +261,10 @@
     const inputs = [];
     for (let i = 0; i < 2; i++) {
       const c = ctrls[i], f = fighters[i], o = fighters[1 - i];
-      f.sign = i === 0 ? 1 : -1;
+      if (G.stage.fixedCam) { // 画面の左右固定: 相手が画面の右にいれば → が前進。入れ替わると左右が反転する
+        const dxo = o.x - f.x; if (Math.abs(dxo) > 0.2) f.fixSign = dxo > 0 ? 1 : -1;
+        f.sign = f.fixSign || (i === 0 ? 1 : -1);
+      } else f.sign = i === 0 ? 1 : -1;
       let raw;
       if (c.ai) raw = c.ai.raw(f, o, G, dt);
       else raw = c.dev.type === 'virtual' ? c.dev.raw : BF.input.readDevice(c.dev);
@@ -299,12 +313,13 @@
     const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
     const dist = Math.hypot(a.x - b.x, a.z - b.z);
     const gy = (a.ground(G) + b.ground(G)) / 2;
-    const D = Math.min(10.5, Math.max(4.7, 3.4 + dist * 1.05));
+    const D = Math.min(G.stage.fixedCam ? 13 : 10.5, Math.max(4.7, 3.4 + dist * 1.05));
     const n = G.camN;
     const topH = Math.max(a.h, b.h);
     let tx = mx + n.x * D, tz = mz + n.z * D, ty = gy + 1.55 + dist * 0.12 + topH * 0.3;
     const gc = G.stage.height(Math.hypot(tx, tz) < G.stage.R ? tx : tx * 0.9, Math.hypot(tx, tz) < G.stage.R ? tz : tz * 0.9);
     ty = Math.max(ty, Math.max(0, gc) + 0.9);
+    if (G.stage.fixedCam) tz = Math.max(tz, G.stage.rect.hz + 1.6); // 手前の壁を取り払った側の外から映す
     const ct = clampCam({ x: tx, y: ty, z: tz }); tx = ct.x; tz = ct.z; ty = ct.y;
     const k = Math.min(1, dt * 6);
     camPos.x += (tx - camPos.x) * k; camPos.y += (ty - camPos.y) * k; camPos.z += (tz - camPos.z) * k;
@@ -460,7 +475,9 @@
     } else if (G.mode !== 'fight') {
       // メニュー背景: ステージをゆっくり回す
       const t = now / 1000;
-      R.setCamera(Math.cos(t * 0.1) * 11, 4.5, Math.sin(t * 0.1) * 11, 0, 0.5, 0); R.setSun(0, 0, 0, 6, 12, 5); R.updateEffects(dt);
+      if (G.stage.fixedCam) R.setCamera(0, 2.6, 9.5, 0, 1.1, 0);
+      else R.setCamera(Math.cos(t * 0.1) * 11, 4.5, Math.sin(t * 0.1) * 11, 0, 0.5, 0);
+      R.setSun(0, 0, 0, 6, 12, 5); R.updateEffects(dt);
       if (menuDemo) { menuDemo.update(dt); }
     }
     R.render();

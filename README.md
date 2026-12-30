@@ -1,4 +1,4 @@
-# BONE FIGHTER(骨闘)  v0.5.0
+# BONE FIGHTER(骨闘)  v0.5.1
 
 骨格(棒線)だけの3D対戦格闘ゲーム。インストール不要、HTML + JS のみ。
 
@@ -45,11 +45,11 @@
 ## 表示言語
 日本語 / English を切り替えられる(メニューの「言語」または画面右上の `EN` / `日本語` ボタン。設定は保存される)。技名は適切な英訳が難しいものはローマ字(例: Daikaiten Nage, Yorikiri)。
 
-## ステージ(高低差あり5種)
-石舞台(平地・場外負け)/ 風の丘(坂)/ 段丘の谷(階段状)/ 空中神殿(盛り土・場外負け)/ **コンテナの中**(閉鎖空間。波板の壁と天井、床に段差。カメラは壁の内側に収まる)。高低差の効果: 地形に沿って接地、登り坂は遅い、高い位置から当てるとダメージ最大+10%。
+## ステージ(5種。うち4種は高低差あり)
+石舞台(平地・場外負け)/ 風の丘(坂)/ 段丘の谷(階段状)/ 空中神殿(盛り土・場外負け)/ **コンテナの中**(長方形の壁だけで囲まれた細長い空間。円形の土俵は無し。手前の壁を取り払った断面を、長辺の側から固定カメラで映す。吹き飛ばされて壁にぶつかると追加ダメージ + 跳ね返り。画面の左右が固定なので、位置が入れ替わると十字キーの前後も入れ替わる)。
 
 ## 設計
 - 描画ルール: キャラは骨の棒線のみ(`.kiro/steering/bone-style.md`)。技の設計方針は `.kiro/steering/move-design.md`。
 - 構成: `js/core.js` 進行・UI・メニュー / `js/fighter.js` 状態機械・当たり判定 / `js/moves.js` キーフレームと技 / `js/chars.js` キャラ定義 / `js/stages.js` 地形データ / `js/input.js`・`js/touch.js` 入力 / `js/ai.js` CPU。
 - 描画層: `js/rig-babylon.js`(骨格: TransformNode + 円柱/球)と `js/render-babylon.js`(シーン・カメラ・影・効果)。ロジックとは `BF.R` / `BF.rig.buildRig` の口だけでつながる。
-- 開発ツール(Node。Babylon.js の NullEngine で動作): `sh tools/test-all.sh` で全検査。`tools/sheet.js <技名>` でコマ撮りPNG、`tools/hits.js` で当たり範囲、`tools/lineup.js` で体格比較。
+- 開発ツール(Node。Babylon.js の NullEngine で動作): `sh tools/test-all.sh` で全検査(`tools/rect.js` は長方形ステージの壁・操作・壁ギミックの検査)。`tools/sheet.js <技名>` でコマ撮りPNG、`tools/hits.js` で当たり範囲、`tools/lineup.js` で体格比較。

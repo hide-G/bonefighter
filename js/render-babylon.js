@@ -69,7 +69,7 @@
       m.position.set(p[0], p[1], p[2]); m.material = stdMat(0xeeeeee); track(m);
     }
     const fl = B.MeshBuilder.CreateDisc('floor', { radius: 80, tessellation: 24 }, scene);
-    fl.rotation.x = Math.PI / 2; fl.position.y = st.ringout ? -12 : -0.6; fl.material = stdMat(st.ringout ? 0x0a0a14 : st.colB); track(fl);
+    fl.rotation.x = Math.PI / 2; fl.position.y = st.ringout ? -12 : -0.6; fl.material = stdMat(st.floorColor != null ? st.floorColor : (st.ringout ? 0x0a0a14 : st.colB)); track(fl);
     // 装飾: 色ごとに結合して描画負荷を抑える
     const groups = new Map(), mats = new Map();
     for (const o of d.decor) {
