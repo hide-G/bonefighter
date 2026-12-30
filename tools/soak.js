@@ -9,11 +9,11 @@ for (let s = 0; s < BF.stages.list.length; s++) {
   for (let i = 0; i < 60 * 150; i++) {
     a.sign = 1; T.raw(0, ai.raw(a, b, G, 1/60));
     runFrames(1);
-    if (lastCam && G.stage.camBox) { const cb = G.stage.camBox; camN++; if (Math.abs(lastCam[0]) > cb.hx + 0.01 || Math.abs(lastCam[2]) > cb.hz + 0.01 || lastCam[1] > cb.hy + 0.01) camOut++; camMin = Math.min(camMin, Math.hypot(lastCam[0] - a.x, lastCam[2] - a.z)); }
+    if (G.stage.rect) { const rc = G.stage.rect; camN++; if (!G.winCam && lastCam && lastCam[2] < rc.hz + 0.5) camOut++; for (const f of [a, b]) if (Math.abs(f.x) > rc.hx || Math.abs(f.z) > rc.hz) camMin = -1; }
     if (a.mvKey) used.add(a.mvKey); if (b.mvKey) used.add(b.mvKey);
     if (G.phase === 'matchEnd') break;
   }
-  if (BF.stages.list[s].camBox) console.log('  camera inside room:', camOut === 0 ? 'OK' : 'FAIL ' + camOut, 'frames', camN, 'min dist to P1', camMin.toFixed(2));
+  if (BF.stages.list[s].rect) console.log('  rect stage: camera outside the cutaway wall:', camOut === 0 ? 'OK' : 'FAIL ' + camOut, '| fighters inside walls:', camMin === -1 ? 'FAIL' : 'OK', '| frames', camN);
   console.log(BF.stages.list[s].id, 'phase', G.phase, 'round', G.round, 'wins', a.wins, b.wins, 'hp', a.hp, b.hp, 'moves', [...used].join(','));
 }
 // 勝者カメラの確認

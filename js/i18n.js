@@ -24,7 +24,7 @@
       'pause.hint': 'Enter: 再開 / Q: メニューへ', 'pause.resume': '再開', 'pause.menu': 'メニューへ',
       rotate: '端末を横向きにしてください',
       special: '必殺技!', escape: '投げ抜け', win: '{0} WIN', draw: 'DRAW', toMenu: 'Enter / Pキー / タップ で メニューへ',
-      'cmd.special': '必殺', 'cmd.proj': '飛び道具'
+      wall: '壁激突!', 'cmd.special': '必殺', 'cmd.proj': '飛び道具'
     },
     en: {
       tag: 'Skeleton 3D fighting game - 6-button pad ready',
@@ -47,7 +47,7 @@
       'pause.hint': 'Enter: Resume / Q: Menu', 'pause.resume': 'Resume', 'pause.menu': 'Menu',
       rotate: 'Please rotate your device to landscape',
       special: 'SPECIAL!', escape: 'THROW ESCAPE', win: '{0} WINS', draw: 'DRAW', toMenu: 'Press Enter / P / tap to return to the menu',
-      'cmd.special': 'Special', 'cmd.proj': 'Projectile'
+      wall: 'WALL HIT!', 'cmd.special': 'Special', 'cmd.proj': 'Projectile'
     }
   };
 
@@ -75,7 +75,7 @@
   };
   const STAGE_EN = {
     dojo: 'Stone Stage (flat, ring-out)', hill: 'Windy Hill (slopes)', valley: 'Terraced Valley (steps)',
-    sky: 'Sky Temple (mound, ring-out)', container: 'Inside a Container (enclosed, step)'
+    sky: 'Sky Temple (mound, ring-out)', container: 'Inside a Container (rectangular walls)'
   };
 
   const I = BF.i18n = { lang: 'ja', listeners: [] };
