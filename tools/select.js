@@ -8,7 +8,7 @@ key('Enter'); // 1項目目 = CPUと対戦
 ok(G.mode === 'select' && T.sel.step === 0, 'mode select -> character select (P1)');
 key('ArrowRight'); key('ArrowRight'); key('ArrowRight');
 ok(T.settings.p1c === 3, 'P1 cursor moved to the 4th fighter (sumo): p1c=' + T.settings.p1c);
-key('ArrowDown'); ok(T.settings.p1c === 9, 'down moves one row (6 columns): p1c=' + T.settings.p1c);
+key('ArrowDown'); ok(T.settings.p1c === 10, 'down moves one row (7 columns): p1c=' + T.settings.p1c);
 key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft');
 ok(T.settings.p1c === -1 || T.settings.p1c >= 0, 'left wraps around (p1c=' + T.settings.p1c + ')');
 T.settings.p1c = 3; T.sel.cursor = 3; key('ArrowRight'); key('ArrowLeft');

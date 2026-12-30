@@ -4,7 +4,7 @@
   'use strict';
   const B = BABYLON;
   const R = Math.PI / 180;
-  const SPEC0 = { scale: 1, legK: 1, torsoK: 1, armK: 1, shW: 1, hipW: 1, thick: 1, headR: 1, glove: 1, acc: {} };
+  const SPEC0 = { scale: 1, legK: 1, torsoK: 1, armK: 1, shW: 1, hipW: 1, thick: 1, headR: 1, glove: 1, acc: {}, weapon: null };
   const col3 = (c) => new B.Color3(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
 
   function buildRig(color, specIn) {
@@ -129,6 +129,50 @@
     let dirty = true;
     const refresh = () => { for (const n of all) n.computeWorldMatrix(true); dirty = false; };
 
+    // ---- 武器(骨とは別色の棒): 向きは「両手の位置」から決める。両手が必ず武器を握っているように見える ----
+    let wn = null, wmeshes = [], wLen = 0, wBack = 0;
+    const wstate = { L: new B.Vector3(), dir: new B.Vector3(0, 0, 1) };
+    if (spec.weapon) {
+      const W = spec.weapon, sc = spec.scale;
+      wLen = W.len * sc; wBack = W.back * sc;
+      wn = new B.TransformNode('weapon', scene); wn.rotationQuaternion = new B.Quaternion();
+      const part = (h, d, y, c, k, parent) => { // 軸に沿った円柱(下端 y から h)
+        const m = B.MeshBuilder.CreateCylinder('w', { height: h, diameter: d, tessellation: 8 }, scene);
+        m.position.y = y + h / 2; m.material = mkMat(c, c, k); m.isPickable = false; m.parent = parent || wn; wmeshes.push(m); return m;
+      };
+      if (W.kind === 'naginata') {
+        const bl = 0.42 * sc, sh = wLen - wBack - bl;
+        part(sh + wBack, 0.038 * sc, -wBack, W.color, 0.55);                 // 柄
+        part(0.1 * sc, 0.05 * sc, -wBack, W.capColor || 0xb8b8c0, 0.6);      // 石突き
+        const b1 = new B.TransformNode('b1', scene); b1.parent = wn; b1.position.y = sh;
+        const b2 = new B.TransformNode('b2', scene); b2.parent = b1; b2.position.y = bl * 0.62; b2.rotation.x = 0.28; // 先端は少し反らせる
+        for (const [nd, hh, w] of [[b1, bl * 0.62, 0.075], [b2, bl * 0.4, 0.06]]) {
+          const m = B.MeshBuilder.CreateBox('bl', { width: w * sc, height: hh, depth: 0.014 * sc }, scene);
+          m.position.y = hh / 2; m.material = mkMat(W.bladeColor || 0xe6eef8, W.bladeColor || 0xe6eef8, 0.8); m.isPickable = false; m.parent = nd; wmeshes.push(m);
+        }
+      } else { // 竹刀
+        part(wLen, 0.034 * sc, -wBack, W.color, 0.55);
+        part(0.3 * sc, 0.042 * sc, -wBack, W.handleColor || 0x4a3320, 0.5);   // 柄(つか)
+        part(0.05 * sc, 0.046 * sc, wLen - wBack - 0.05 * sc, W.tipColor || 0xcfa24a, 0.5);
+      }
+      all.push(wn);
+    }
+    const quatTo = (d, out) => {
+      if (d.y > 0.9999) out.copyFromFloats(0, 0, 0, 1);
+      else if (d.y < -0.9999) out.copyFromFloats(1, 0, 0, 0);
+      else { const ax = new B.Vector3(d.z, 0, -d.x).normalize(); B.Quaternion.RotationAxisToRef(ax, Math.acos(d.y), out); }
+    };
+    const wsync = () => {
+      if (!wn) return;
+      if (dirty) refresh();
+      const Lh = nodes.handL.getAbsolutePosition(), Rh = nodes.handR.getAbsolutePosition();
+      const dx = Rh.x - Lh.x, dy = Rh.y - Lh.y, dz = Rh.z - Lh.z, l = Math.hypot(dx, dy, dz);
+      if (l > 0.08) wstate.dir.copyFromFloats(dx / l, dy / l, dz / l); // 手が近すぎる間は直前の向きを保つ
+      wstate.L.copyFrom(Lh);
+      wn.position.copyFrom(Lh); quatTo(wstate.dir, wn.rotationQuaternion);
+    };
+
+
     const rig = {
       root, hips, nodes, color, mat, spec, hipBase,
       apply(p, groundY, free, baseY) {
@@ -149,15 +193,31 @@
         let dy = 0;
         if (!free) dy = groundY - minY; else if (minY < groundY) dy = groundY - minY;
         if (dy !== 0) { hips.position.y += dy / spec.scale; refresh(); }
+        wsync();
       },
       pos(name, out) {
         if (dirty) refresh();
         const v = nodes[name].getAbsolutePosition(); out.x = v.x; out.y = v.y; out.z = v.z; return out;
       },
-      place(x, y, z, yaw) { root.position.set(x, y, z); root.rotation.y = yaw; dirty = true; },
-      setXZ(x, z) { root.position.x = x; root.position.z = z; dirty = true; },
-      show(v) { root.setEnabled(v); },
-      dispose() { root.getChildMeshes().forEach((m) => m.dispose()); root.dispose(false, false); }
+      place(x, y, z, yaw) { root.position.set(x, y, z); root.rotation.y = yaw; dirty = true; wsync(); },
+      setXZ(x, z) { root.position.x = x; root.position.z = z; dirty = true; wsync(); },
+      show(v) { root.setEnabled(v); if (wn) wn.setEnabled(v); },
+      hasWeapon: !!wn,
+      // 武器の当たり判定用: 柄(手前)から先端までを割合 f0..f1 で n 点サンプルする
+      weaponPts(n, f0, f1, out) {
+        if (!wn) return out;
+        if (dirty) wsync();
+        const span = wLen - wBack;
+        for (let i = 0; i < n; i++) {
+          const t = (wBack * 0 + span * (f0 + (f1 - f0) * (n === 1 ? 1 : i / (n - 1))));
+          const p = out[i] || (out[i] = new BF.Vec3());
+          p.x = wstate.L.x + wstate.dir.x * t; p.y = wstate.L.y + wstate.dir.y * t; p.z = wstate.L.z + wstate.dir.z * t;
+        }
+        return out;
+      },
+      weaponDir() { if (dirty) wsync(); return wstate.dir; },
+      allMeshes() { return root.getChildMeshes().concat(wmeshes); },
+      dispose() { root.getChildMeshes().forEach((m) => m.dispose()); wmeshes.forEach((m) => m.dispose()); if (wn) wn.dispose(); root.dispose(false, false); }
     };
     return rig;
   }

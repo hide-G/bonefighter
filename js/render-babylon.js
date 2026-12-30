@@ -95,7 +95,7 @@
 
   R.addFighter = (f) => {
     f.rig.show(true);
-    f.rig.root.getChildMeshes().forEach((m) => shadow.addShadowCaster(m));
+    f.rig.allMeshes().forEach((m) => shadow.addShadowCaster(m));
   };
   R.removeFighter = (f) => { f.rig.dispose(); };
 

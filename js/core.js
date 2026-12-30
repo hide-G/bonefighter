@@ -366,7 +366,7 @@
 
   // ---------- キャラクター選択(モード選択のあとに表示) ----------
   const sel = { mode: '1p', step: 0, cursor: 0 };
-  const SEL_COLS = 6;
+  const SEL_COLS = 7;
   const tileVal = (k) => (k < NCH ? k : -1), tileIdx = (v) => (v < 0 ? NCH : v);
   const selKey = () => (sel.step === 0 ? 'p1c' : 'p2c');
   function openSelect(mode) {
@@ -561,7 +561,7 @@
     f[0].reset(-1.1, 0, Math.PI / 2); f[1].reset(1.1, 0, -Math.PI / 2);
     if (G.mode === 'select') { // 選択中のキャラを中央に置いて正面(カメラ側)を向かせ、もう1人は画面の外へ
       const me = f[sel.step], other = f[1 - sel.step];
-      me.reset(0, 0, 0); me.faceYaw = 0; other.reset(10, -3, -Math.PI / 2);
+      me.reset(0, 0, 0); me.faceYaw = me.rig.hasWeapon ? 0.85 : 0; other.reset(10, -3, -Math.PI / 2); // 武器キャラは斜めに向け、武器の全体が見えるようにする
     }
     f.forEach(addF);
     G.fighters = f; fighters = f;

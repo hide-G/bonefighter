@@ -23,6 +23,14 @@
       this.pGuard = mk(Object.assign({}, POSE.guard, legs, { twist: this.pStand.twist }));
       if (this.ch.id === 'box') this.pGuard = mk(Object.assign({}, this.pStand, { las: 100, lae: 145, ras: 104, rae: 147, hp: 8 }));
       this.pCrouch = mk(POSE.crouch); this.pCrouchGuard = mk(POSE.crouchGuard);
+      this.wp = (this.ch.spec.weapon && BF.weaponPoses && BF.weaponPoses[this.ch.id]) || null;   // 武器を両手で握る腕の角度
+      if (this.wp) {
+        const base = Object.assign({}, this.ch.stance);
+        this.pStand = mk(Object.assign({}, base, this.wp.stand));
+        this.pGuard = mk(Object.assign({}, base, { lean: (base.lean || 6) + 4 }, this.wp.guard));
+        this.pCrouch = mk(Object.assign({}, POSE.crouch, { twist: base.twist, st: base.st || 0 }, this.wp.crouch));
+        this.pCrouchGuard = mk(Object.assign({}, POSE.crouchGuard, { twist: base.twist, st: base.st || 0 }, this.wp.crouchGuard));
+      }
       this.wins = 0;
       this.reset(0, 0, 0);
     }
@@ -253,7 +261,7 @@
           const d = mv.lunge.d * (b - a) / (mv.lunge.t1 - mv.lunge.t0);
           // 相手に食い込みすぎない
           const gap = this.dist - 0.62;
-          const mvd = Math.max(0, Math.min(d, gap));
+          const mvd = d < 0 ? d : Math.max(0, Math.min(d, gap));
           this.x += fdx * mvd; this.z += fdz * mvd;
         }
       }
@@ -301,11 +309,22 @@
         const h = hits[i];
         if (this.mt < h.t0 || this.mt > h.t1) continue;
         if (this.applied.has(i) || (h.g && this.applied.has('g' + h.g))) continue;
-        this.rig.pos(h.b, V);
         let hit = false;
-        for (const [name, rad] of HURT) {
-          const p = opp.rig.pos(name, new BF.Vec3());
-          if (p.distanceTo(V) < h.r * 1.3 + rad * opp.bodyR * opp.scale) { hit = true; break; }
+        if (h.b === 'weapon') { // 武器: 棒の上を5点サンプルし、どこかが当たれば命中(当たった点で火花)
+          const pts = this.rig.weaponPts(5, h.from == null ? 0.5 : h.from, h.to == null ? 1 : h.to, this._wpts || (this._wpts = []));
+          for (const q of pts) {
+            for (const [name, rad] of HURT) {
+              const p = opp.rig.pos(name, new BF.Vec3());
+              if (p.distanceTo(q) < h.r * 1.3 + rad * opp.bodyR * opp.scale) { hit = true; V.copy(q); break; }
+            }
+            if (hit) break;
+          }
+        } else {
+          this.rig.pos(h.b, V);
+          for (const [name, rad] of HURT) {
+            const p = opp.rig.pos(name, new BF.Vec3());
+            if (p.distanceTo(V) < h.r * 1.3 + rad * opp.bodyR * opp.scale) { hit = true; break; }
+          }
         }
         if (!hit) continue;
         const res = opp.receiveHit(this, h, V.clone(), G);
@@ -507,6 +526,10 @@
         target = Object.assign({}, ANIM.hitM.keys[1].p);
       } else {
         target = this.idlePose(dt, inp, G);
+      }
+      if (this.wp && this.state !== 'idle' && !(this.state === 'move' && this.mv && this.mv.weaponMove)) {
+        const a = this.state === 'win' ? this.wp.win : (this.state === 'blockstun' ? (this.lastIn.y < 0 ? this.wp.crouchGuard : this.wp.guard) : this.wp.stand);
+        target = Object.assign({}, target); for (const k of ['las', 'lao', 'lae', 'ras', 'rao', 'rae']) target[k] = a[k];
       }
       if (this.blendDur > 0 && this.blendT < this.blendDur && this.blendFrom) {
         this.blendT += dt;

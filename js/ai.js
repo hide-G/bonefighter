@@ -38,10 +38,10 @@
         raw.G = true; y = this.guardLow ? -1 : (o.mvKey === 'sweep' ? -1 : 0);
       } else if (f.state === 'idle' && !f.locked) {
         if (this.approachPause > 0) this.approachPause -= dt;
-        if (d > 1.3 && this.approachPause <= 0) { fwd = 1; if (Math.random() < 0.004) this.approachPause = rnd(0.2, 0.6); }
-        else if (d < 0.8 && this.cool > 0.3) fwd = -1;
+        if (d > 1.3 * (f.ch.reach || 1) && this.approachPause <= 0) { fwd = 1; if (Math.random() < 0.004) this.approachPause = rnd(0.2, 0.6); }
+        else if (d < 0.8 * (f.ch.reach || 1) && this.cool > 0.3) fwd = -1;
         this.cool -= dt;
-        if (this.cool <= 0 && d < (f.ch.id === 'ninja' ? 4 : 1.5) && o.state !== 'down') {
+        if (this.cool <= 0 && d < (f.ch.id === 'ninja' ? 4 : 1.5 * (f.ch.reach || 1)) && o.state !== 'down') {
           this.cool = rnd(0.5, 1.2) / (0.6 + lv * 0.3);
           this.plan(f, o, d, T, lv);
         }
@@ -69,7 +69,7 @@
       const dirD = (t) => this.hold(T + t - 0.03, T + t + 0.1, 0, -1);
       const dirB = (t) => this.hold(T + t - 0.03, T + t + 0.1, -1, 0);
       if (o.state === 'idle' && o.lastIn && o.lastIn.G && d < 1.3 && r < 0.4) { this.press(T + 0.05, 'PG'); return; }
-      if (d < 1.3) {
+      if (d < 1.3 * (f.ch.reach || 1)) {
         if (r < 0.2) { this.press(T + 0.02, 'P'); this.press(T + 0.2, 'P'); if (lv > 1) this.press(T + 0.4, 'K'); }
         else if (r < 0.36) { dirF(0.02); this.press(T + 0.05, 'P'); this.press(T + 0.3, 'P'); this.press(T + 0.55, 'P'); }
         else if (r < 0.40 && lv >= 2) { this.hold(T, T + 0.1, 0, -1); this.hold(T + 0.1, T + 0.4, 1, 0); this.press(T + 0.2, f.ch.alias.sp1 ? 'PG' : 'PK'); }

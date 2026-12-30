@@ -42,8 +42,13 @@ function drawFighter(cv, f, ox, color, showHurt, activeBone) {
     cv.line(p[a][0], p[a][1], p[b][0], p[b][1], c, 2);
   }
   cv.circle(p.headC[0], p.headC[1], 0.1 * SC, color);
+  if (f.rig.hasWeapon) { // 武器(骨と別色): 後端 → 先端
+    const sp = f.rig.spec.weapon, sc = f.rig.spec.scale, back = sp.back * sc, span = (sp.len - sp.back) * sc;
+    const q = f.rig.weaponPts(2, -back / span, 1, []); cv.line(ox + OX + q[0].x * SC, OY - q[0].y * SC, ox + OX + q[1].x * SC, OY - q[1].y * SC, [240, 240, 255], 3);
+  }
   if (showHurt) for (const [n, r] of HURT) cv.circle(p[n][0], p[n][1], r * SC, [90, 90, 90]);
-  if (activeBone) cv.circle(p[activeBone][0], p[activeBone][1], 7, [255, 60, 60]);
+  if (activeBone === 'weapon') { const q = f.rig.weaponPts(3, 0.55, 1, []); for (const t of q) cv.circle(ox + OX + t.x * SC, OY - t.y * SC, 6, [255, 60, 60]); }
+  else if (activeBone) cv.circle(p[activeBone][0], p[activeBone][1], 7, [255, 60, 60]);
 }
 
 function drawGround(cv, ox, G) {
@@ -57,7 +62,7 @@ function captureMove(name, times, opts) {
   T.start('2p', opts.stage || 0); runFrames(130); T.skipIntro(); runFrames(10);
   const [a, b] = T.fighters();
   const G = BF.game;
-  a.reset(-0.6, 0, Math.PI / 2); b.reset(0.6, 0, -Math.PI / 2);
+  const hf = opts.half || 0.6; a.reset(-hf, 0, Math.PI / 2); b.reset(hf, 0, -Math.PI / 2);
   runFrames(10);
   const cmd = BF.moves.M[name].cmd;
   const inp = Object.assign({}, idle, opts.inp || {});
@@ -129,12 +134,24 @@ const DEFS = {
   bananeira: { chars: [9, 0], seq: [[6, { y: -1 }], [4, { x: 1 }], [3, { x: 1, mPK: true }]], inp: {}, ts: [0.06, 0.14, 0.22, 0.3, 0.36, 0.42, 0.5, 0.6, 0.7, 0.8, 0.9, 0.98] },
   yorikiri: { chars: [3, 0], seq: [[6, { y: -1 }], [4, { x: 1 }], [3, { x: 1, mPG: true }]], inp: {}, ts: [0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.5, 1.6, 1.8, 2.0] },
   kote: { chars: [7, 0], seq: [[6, { y: -1 }], [4, { x: 1 }], [3, { x: 1, mPG: true }]], inp: {}, ts: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2] },
+  k_kote: { chars: [10, 0], half: 0.85, inp: { P: true }, ts: [0.03, 0.06, 0.1, 0.13, 0.18, 0.3] },
+  k_men: { chars: [10, 0], half: 0.9, inp: { x: 1, P: true }, ts: [0.05, 0.14, 0.2, 0.26, 0.34, 0.5] },
+  k_do: { chars: [10, 0], half: 0.9, inp: { y: -1, P: true }, ts: [0.05, 0.12, 0.18, 0.24, 0.3, 0.45] },
+  k_tsuki: { chars: [10, 0], half: 0.9, inp: { K: true }, ts: [0.04, 0.1, 0.16, 0.2, 0.26, 0.4] },
+  k_menIppon: { chars: [10, 0], half: 1.0, seq: [[6, { y: -1 }], [4, { x: 1 }], [3, { x: 1, mPK: true }]], inp: {}, ts: [0.1, 0.22, 0.3, 0.38, 0.46, 0.7] },
+  n_tsuki: { chars: [11, 0], half: 1.1, inp: { P: true }, ts: [0.04, 0.1, 0.16, 0.2, 0.26, 0.4] },
+  n_men: { chars: [11, 0], half: 1.1, inp: { x: 1, P: true }, ts: [0.06, 0.16, 0.24, 0.3, 0.38, 0.55] },
+  n_sune: { chars: [11, 0], half: 1.1, inp: { y: -1, P: true }, ts: [0.05, 0.1, 0.16, 0.22, 0.3, 0.5] },
+  n_nagiharai: { chars: [11, 0], half: 1.1, inp: { x: 1, K: true }, ts: [0.1, 0.24, 0.32, 0.38, 0.46, 0.7] },
+  n_kaiten: { chars: [11, 0], half: 1.1, inp: { mPK: true }, ts: [0.06, 0.12, 0.2, 0.28, 0.36, 0.44, 0.52, 0.64] },
+  n_senpu: { chars: [11, 0], half: 1.1, seq: [[6, { y: -1 }], [4, { x: 1 }], [3, { x: 1, mPK: true }]], inp: {}, ts: [0.14, 0.3, 0.45, 0.6, 0.75, 0.95] },
+  taiatari: { chars: [10, 0], half: 0.8, inp: { mPG: true }, ts: [0.06, 0.14, 0.22, 0.3, 0.4, 0.6] },
   throw: { inp: { mPG: true }, ts: [0.1, 0.2, 0.4, 0.55, 0.7, 0.85, 1.0, 1.2, 1.4, 1.6] }
 };
 const names = arg === 'all' ? Object.keys(DEFS) : [arg];
 for (const n of names) {
   const d = DEFS[n];
-  const tiles = captureMove(n, d.ts, { inp: d.inp, seq: d.seq, chars: d.chars });
+  const tiles = captureMove(n, d.ts, { inp: d.inp, seq: d.seq, chars: d.chars, half: d.half });
   if (!tiles.length) { console.log('skip', n); continue; }
   sheet(tiles, Math.min(6, tiles.length), path.join(outDir, n + '.png'));
   console.log(n, tiles.length, 'tiles', tiles.map((t) => t.hp).join(','));

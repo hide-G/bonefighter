@@ -63,7 +63,10 @@
     axeKick: 'Rakuseikakato (Axe Kick)', jumpKick: 'Flying Kick', giantSwing: 'Daikaiten Nage (Giant Swing)', throw: 'Seoi Nage (Shoulder Throw)',
     lariat: 'Lariat', hook: 'Hook', uppercut: 'Uppercut', knee: 'Knee Strike', sideKick: 'Side Kick',
     seiken: 'Seiken Zuki', suiPunch: 'Chidori Zuki', kunai: 'Kunai Thrust', shuriken: 'Shuriken',
-    bananeira: 'Bananeira (Handstand Kick)', yorikiri: 'Yorikiri (Force Out)', kote: 'Kote Gaeshi'
+    bananeira: 'Bananeira (Handstand Kick)', yorikiri: 'Yorikiri (Force Out)', kote: 'Kote Gaeshi',
+    taiatari: 'Tai-atari (Body Check)', k_kote: 'Kote (Wrist Strike)', k_men: 'Men (Head Strike)', k_hikimen: 'Hiki-Men (Retreating Strike)', k_do: 'Do (Torso Strike)',
+    k_tsuki: 'Tsuki (Thrust)', k_kotemen: 'Kote-Men (Combo)', k_menIppon: 'Men Ippon!', n_tsuki: 'Tsuki (Thrust)', n_men: 'Men (Overhead Cut)',
+    n_ishizuki: 'Ishizuki (Butt Strike)', n_sune: 'Sune (Shin Strike)', n_barai: 'Barai (Sweep)', n_nagiharai: 'Nagiharai (Wide Sweep)', n_kaiten: 'Kaiten (Spin)', n_senpu: 'Senpu (Whirlwind)'
   };
   const CHAR_EN = {
     karate: { name: 'Karateka Go', style: 'Karate', desc: 'Well-balanced all-rounder. Three-hit chains and a somersault kick come naturally.' },
@@ -75,7 +78,9 @@
     muay: { name: 'Muay Thai Nak', style: 'Muay Thai', desc: 'Elbows and knees. Strong middle kicks and knee strikes.' },
     aiki: { name: 'Aikidoka Shizuka', style: 'Aikido', desc: 'Small and light-hitting, but a wide throw range and powerful throws.' },
     ninja: { name: 'Kunoichi Kurenai', style: 'Ninjutsu', desc: 'Fast and small. Controls range with kunai jabs and shuriken (P+K).' },
-    capo: { name: 'Capoeirista Jogo', style: 'Capoeira', desc: 'Swaying ginga and acrobatic kicks. The handstand kick is the finisher.' }
+    capo: { name: 'Capoeirista Jogo', style: 'Capoeira', desc: 'Swaying ginga and acrobatic kicks. The handstand kick is the finisher.' },
+    kendo: { name: 'Kendoka Ao', style: 'Kendo', desc: 'A high schooler with a long shinai, mixing Men, Kote and Do strikes. No kicks; a body check replaces the throw.' },
+    naginata: { name: 'Naginata Rin', style: 'Naginata', desc: 'A college student who controls space with a long naginata: low sweeps and spins. A body check replaces the throw.' }
   };
   const STAGE_EN = {
     dojo: 'Stone Stage (flat, ring-out)', hill: 'Windy Hill (slopes)', valley: 'Terraced Valley (steps)',
